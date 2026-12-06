@@ -86,7 +86,12 @@ try {
     const normalized = name.toLowerCase().split('/');
     assert.ok(!normalized.some((part) => ['node_modules', '.data', 'media', 'backups', '.git'].includes(part)), `Forbidden archive path: ${name}`);
     assert.ok(!/\.zip$/i.test(name), `Nested archive found: ${name}`);
-    assert.ok(!/^(\.env|.*\.env(?:\..*)?)$/i.test(path.posix.basename(name)), `Environment file found: ${name}`);
+    const basename = path.posix.basename(name).toLowerCase();
+    if (basename.endsWith('.env.example')) {
+      assert.match(await fs.readFile(path.join(extractedDirectory, name), 'utf8'), /replace-with-/i, `Environment example must contain placeholders only: ${name}`);
+    } else {
+      assert.ok(!/^(\.env(?:\..*)?|.*\.env(?:\..*)?)$/i.test(basename), `Environment file found: ${name}`);
+    }
   }
 
   const installEnv = {

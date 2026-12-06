@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 TEMPLATE_ARCHIVE = ROOT / "deploy" / "hostinger-nisar-frame-final-same-origin-20261206.zip"
 REQUIRED_ADDITIONS = [
     ".node-version",
+    "frontend/src/catalog-taxonomy.js",
     "server.js",
     "server/scripts/diagnose-product-catalog.js",
     "deploy/hostinger-www-to-apex.htaccess.rules.txt",
