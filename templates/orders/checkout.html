@@ -1,0 +1,275 @@
+{% extends 'base.html' %}
+{% load store_tags %}
+
+{% block title %}Checkout — {{ store_settings.store_name|default:"Nisar's Frame" }}{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-brand-border py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-brand-black">Shipping & Checkout</h1>
+    <p class="text-xs sm:text-sm text-brand-muted mt-1">Cash on Delivery across all cities in Pakistan</p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12"
+     x-data="{
+        selectedCity: '{{ initial_data.city|default:"Karachi"|escapejs }}',
+        subtotal: {{ cart.get_subtotal|stringformat:'.2f' }},
+        deliveryFee: {{ initial_shipping.delivery_fee|stringformat:'.2f' }},
+        isFree: {{ initial_shipping.is_free|yesno:'true,false' }},
+        isShippingEnabled: {{ initial_shipping.is_shipping_enabled|yesno:'true,false' }},
+        estimatedDays: '{{ initial_shipping.estimated_delivery_days|escapejs }}',
+        grandTotal: {{ cart.get_subtotal|add:initial_shipping.delivery_fee|stringformat:'.2f' }},
+        amountNeededForFree: {{ initial_shipping.amount_needed_for_free|stringformat:'.2f' }},
+        isLoading: false,
+        formatPKR(val) {
+            return 'PKR ' + Number(val).toLocaleString('en-PK', {minimumFractionDigits: 0, maximumFractionDigits: 0});
+        },
+        async updateCity(newCity) {
+            this.selectedCity = newCity;
+            this.isLoading = true;
+            try {
+                const resp = await fetch(`/orders/calculate-shipping/?city=${encodeURIComponent(newCity)}`);
+                const data = await resp.json();
+                if (data.success) {
+                    this.deliveryFee = data.delivery_fee;
+                    this.isFree = data.is_free;
+                    this.isShippingEnabled = data.is_shipping_enabled;
+                    this.estimatedDays = data.estimated_delivery_days;
+                    this.grandTotal = data.grand_total;
+                    this.amountNeededForFree = data.amount_needed_for_free;
+                }
+            } catch (e) {
+                console.error('Failed to calculate shipping:', e);
+            } finally {
+                this.isLoading = false;
+            }
+        }
+     }">
+  <form method="POST" action="{% url 'orders:checkout' %}">
+    {% csrf_token %}
+    <input type="hidden" name="checkout_token" value="{{ checkout_token }}">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+      
+      <!-- LEFT COLUMN: SHIPPING DETAILS -->
+      <div class="lg:col-span-7 space-y-8">
+        
+        <!-- Customer Info Section -->
+        <div class="bg-white border border-brand-border rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-brand-border pb-4">
+            <h2 class="font-serif text-xl font-bold text-brand-black">1. Customer Contact</h2>
+            {% if not user.is_authenticated %}
+              <span class="text-xs text-brand-muted">
+                Already registered? <a href="{% url 'accounts:login' %}?next={% url 'orders:checkout' %}" class="text-brand-gold underline font-semibold">Sign In</a>
+              </span>
+            {% endif %}
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                Full Name <span class="text-red-500">*</span>
+              </label>
+              <input type="text" name="full_name" value="{{ initial_data.full_name|default:'' }}" required placeholder="e.g. Tariq Mahmood" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                Mobile / WhatsApp Number <span class="text-red-500">*</span>
+              </label>
+              <input type="text" name="phone_number" value="{{ initial_data.phone_number|default:'' }}" required placeholder="e.g. 0301 2581283" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+              <p class="text-[10px] text-brand-muted mt-1">Our dispatch team will confirm order via SMS/WhatsApp</p>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                Email Address <span class="text-red-500">*</span>
+              </label>
+              <input type="email" name="email" value="{{ initial_data.email|default:'' }}" required placeholder="e.g. tariq@gmail.com" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+              <p class="text-[10px] text-brand-muted mt-1">Order receipt and tracking updates will be sent here</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery Address Section -->
+        <div class="bg-white border border-brand-border rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
+          <div class="flex items-center justify-between border-b border-brand-border pb-4">
+            <h2 class="font-serif text-xl font-bold text-brand-black">
+              2. Delivery Address in Pakistan
+            </h2>
+            <span class="text-[11px] text-brand-muted flex items-center gap-1">
+              <svg class="w-3.5 h-3.5 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span x-text="'Est: ' + estimatedDays">Est: {{ initial_shipping.estimated_delivery_days }}</span>
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                Street / House / Apartment Address <span class="text-red-500">*</span>
+              </label>
+              <textarea name="address_line" rows="2" required placeholder="House/Flat #, Street #, Sector / Block, Landmark" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">{{ initial_data.address_line|default:'' }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                  Area / Colony
+                </label>
+                <input type="text" name="area" value="{{ initial_data.area|default:'' }}" placeholder="e.g. Clifton / DHA / Gulberg" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                  City <span class="text-red-500">*</span>
+                </label>
+                <select name="city" required 
+                        x-model="selectedCity" 
+                        @change="updateCity($event.target.value)" 
+                        class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none bg-white font-medium">
+                  {% for rate in city_rates %}
+                    <option value="{{ rate.city_name }}" {% if initial_data.city == rate.city_name or not initial_data.city and rate.city_name == 'Karachi' %}selected{% endif %}>
+                      {{ rate.city_name }} ({{ rate.delivery_fee|pkr }} • {{ rate.estimated_delivery_days }})
+                    </option>
+                  {% endfor %}
+                  <option value="Other City" {% if initial_data.city == 'Other City' %}selected{% endif %}>
+                    Other City in Pakistan ({{ store_settings.delivery_fee|pkr }} • {{ store_settings.estimated_delivery_days_default }})
+                  </option>
+                </select>
+                <p class="text-[10px] text-brand-muted mt-1">Delivery fee adjusts automatically based on selected city</p>
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                  Postal Code
+                </label>
+                <input type="text" name="postal_code" value="{{ initial_data.postal_code|default:'' }}" placeholder="e.g. 75300" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+                Special Delivery Notes (Optional)
+              </label>
+              <input type="text" name="delivery_notes" value="{{ initial_data.delivery_notes|default:'' }}" placeholder="e.g. Call before delivery; fragile glass mirror handle with care" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method Section -->
+        <div class="bg-white border border-brand-border rounded-lg p-6 sm:p-8 shadow-sm space-y-4">
+          <h2 class="font-serif text-xl font-bold text-brand-black border-b border-brand-border pb-4">
+            3. Payment Method
+          </h2>
+
+          <div class="border-2 border-brand-gold bg-brand-cream/40 p-4 rounded-lg flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <input type="radio" checked disabled class="text-brand-gold focus:ring-brand-gold h-4 w-4">
+              <div>
+                <span class="text-xs font-bold uppercase tracking-wider text-brand-black block">Cash on Delivery (COD)</span>
+                <span class="text-[11px] text-brand-muted">Pay in Pakistani Rupees to the courier rider upon inspecting your parcel.</span>
+              </div>
+            </div>
+            <span class="text-xs font-bold text-brand-gold uppercase tracking-wider">No Advance Required</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: ORDER SUMMARY -->
+      <div class="lg:col-span-5">
+        <div class="bg-white border border-brand-border rounded-lg p-6 sm:p-8 shadow-sm sticky top-28 space-y-6">
+          <div class="flex items-center justify-between border-b border-brand-border pb-4">
+            <h2 class="font-serif text-xl font-bold text-brand-black">
+              Order Summary
+            </h2>
+            <span class="text-xs text-brand-muted">{{ cart|length }} item{{ cart|length|pluralize }}</span>
+          </div>
+
+          <!-- Free Delivery Banner / Threshold Alert -->
+          <template x-if="isFree">
+            <div class="bg-emerald-50 border border-emerald-200 rounded p-3 flex items-center gap-2 text-xs text-emerald-800 font-medium">
+              <svg class="w-4 h-4 text-emerald-600 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <span>🎉 Congratulations! Your order qualifies for <strong>Free Delivery</strong>.</span>
+            </div>
+          </template>
+          <template x-if="!isFree && amountNeededForFree > 0">
+            <div class="bg-brand-cream border border-brand-border rounded p-3 text-xs text-brand-charcoal">
+              Add <strong class="text-brand-gold" x-text="formatPKR(amountNeededForFree)"></strong> more to unlock <strong>FREE DELIVERY</strong>.
+            </div>
+          </template>
+          <template x-if="!isShippingEnabled">
+            <div class="bg-amber-50 border border-amber-200 rounded p-3 text-xs text-amber-800">
+              ⚠️ Nationwide courier delivery is temporarily disabled in store settings.
+            </div>
+          </template>
+
+          <!-- Products List -->
+          <div class="divide-y divide-brand-border max-h-72 overflow-y-auto pr-2 space-y-3">
+            {% for item in cart %}
+              <div class="pt-3 first:pt-0 flex items-center gap-3">
+                <div class="w-14 h-14 bg-[#F5F2EA] rounded border border-brand-border flex-shrink-0 overflow-hidden flex items-center justify-center">
+                  {% if item.product.primary_image %}
+                    <img src="{{ item.product.primary_image.image.url }}" alt="{{ item.product.name }}" class="w-full h-full object-cover">
+                  {% endif %}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <h4 class="text-xs font-bold text-brand-black truncate">{{ item.product.name }}</h4>
+                  <p class="text-[11px] text-brand-muted">Qty: {{ item.quantity }} × {{ item.price|pkr }}</p>
+                </div>
+                <span class="text-xs font-semibold text-brand-black">{{ item.line_total|pkr }}</span>
+              </div>
+            {% endfor %}
+          </div>
+
+          <!-- Price Calculation Breakdown -->
+          <div class="pt-4 border-t border-brand-border space-y-2.5 text-xs text-brand-charcoal">
+            <div class="flex justify-between">
+              <span>Items Subtotal</span>
+              <strong class="font-semibold">{{ cart.get_subtotal|pkr }}</strong>
+            </div>
+            
+            <div class="flex justify-between items-start">
+              <div>
+                <span class="block">Shipping (<span x-text="selectedCity"></span>)</span>
+                <span class="text-[10px] text-brand-muted" x-text="'Timeline: ' + estimatedDays">Timeline: {{ initial_shipping.estimated_delivery_days }}</span>
+              </div>
+              <div class="text-right">
+                <template x-if="!isShippingEnabled">
+                  <span class="text-amber-700 font-semibold text-[11px]">Pickup Only</span>
+                </template>
+                <template x-if="isShippingEnabled && isFree">
+                  <span class="text-emerald-700 font-bold uppercase tracking-wider">Free Delivery</span>
+                </template>
+                <template x-if="isShippingEnabled && !isFree">
+                  <strong class="font-semibold" x-text="formatPKR(deliveryFee)">{{ initial_shipping.delivery_fee|pkr }}</strong>
+                </template>
+              </div>
+            </div>
+
+            <div class="flex justify-between items-baseline pt-3 border-t border-brand-border">
+              <span class="text-sm font-bold text-brand-black">Total Due (COD)</span>
+              <span class="text-2xl font-serif font-bold text-brand-black" x-text="formatPKR(grandTotal)">
+                {{ cart.get_subtotal|add:initial_shipping.delivery_fee|pkr }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Submit Order Button -->
+          <button type="submit" 
+                  :disabled="isLoading" 
+                  class="w-full py-4 bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-semibold tracking-widest uppercase rounded transition shadow-md flex items-center justify-center gap-2">
+            <span x-show="!isLoading">Place Order (Cash on Delivery)</span>
+            <span x-show="isLoading" x-cloak>Calculating...</span>
+          </button>
+
+          <p class="text-[10px] text-brand-muted text-center leading-relaxed">
+            By placing this order, you agree to inspect your items upon delivery. Our workshop packs all frames and mirrors with triple-layer wooden crating.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </form>
+</div>
+{% endblock %}

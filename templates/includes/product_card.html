@@ -1,0 +1,113 @@
+{% load store_tags %}
+<div class="catalog-product-card group relative bg-white border border-brand-border rounded-lg overflow-hidden flex flex-col transition-all duration-300 hover:shadow-lg hover:border-brand-gold/70 transform hover:-translate-y-1">
+  
+  <!-- Image Container -->
+  <a href="{{ product.get_absolute_url }}" class="relative block aspect-square bg-[#F8F6F0] overflow-hidden">
+    {% if product.primary_image %}
+      <img src="{{ product.primary_image.image.url }}" alt="{{ product.primary_image.alt_text|default:product.name }}" class="absolute inset-0 w-full h-full object-contain p-3 transition-opacity duration-300 {% if product.secondary_image %}group-hover:opacity-0 group-focus-within:opacity-0{% endif %}" loading="lazy">
+      {% if product.secondary_image %}
+        <img src="{{ product.secondary_image.image.url }}" alt="{{ product.secondary_image.alt_text|default:product.name }}" class="absolute inset-0 w-full h-full object-contain p-3 opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-within:opacity-100" loading="lazy">
+      {% endif %}
+    {% else %}
+      <div class="w-full h-full flex items-center justify-center text-brand-muted text-xs bg-brand-sand/40">
+        No image available
+      </div>
+    {% endif %}
+
+    <!-- Badges -->
+    <div class="absolute top-3 left-3 flex flex-col gap-1.5 z-10">
+      {% if product.is_on_sale %}
+        <span class="bg-red-700 text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded shadow-sm">
+          Save {{ product.discount_percent }}%
+        </span>
+      {% endif %}
+      {% if product.is_best_seller %}
+        <span class="bg-brand-black text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded shadow-sm">
+          Best Seller
+        </span>
+      {% elif product.is_new_arrival %}
+        <span class="bg-brand-gold text-white text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded shadow-sm">
+          New Arrival
+        </span>
+      {% endif %}
+    </div>
+
+    <!-- Quick hover overlay view link -->
+    <div class="absolute inset-0 bg-brand-black/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center pointer-events-none">
+      <span class="bg-white/90 backdrop-blur-sm text-brand-black text-xs font-semibold px-3 py-1.5 rounded-full shadow tracking-wider uppercase transform translate-y-2 group-hover:translate-y-0 transition-transform duration-300">
+        View Specs
+      </span>
+    </div>
+
+    <!-- Stock Warning Badge -->
+    {% if not product.is_in_stock %}
+      <div class="absolute inset-0 bg-white/80 backdrop-blur-[2px] flex items-center justify-center z-20">
+        <span class="bg-brand-charcoal text-white text-xs font-semibold uppercase tracking-wider px-3.5 py-1.5 rounded shadow">
+          Sold Out
+        </span>
+      </div>
+    {% endif %}
+  </a>
+
+  <!-- Content Container -->
+  <div class="catalog-product-content p-4 sm:p-5 flex-1 flex flex-col justify-between">
+    <div>
+      <div class="flex items-center justify-between text-[11px] uppercase tracking-wider text-brand-muted font-medium mb-1.5">
+        <span class="text-brand-gold font-semibold">{{ product.category.name }}</span>
+        <span>{{ product.get_product_type_display }}</span>
+      </div>
+
+      <h3 class="font-serif text-base sm:text-lg font-bold text-brand-black group-hover:text-brand-gold transition-colors line-clamp-1 leading-snug">
+        <a href="{{ product.get_absolute_url }}">
+          {{ product.name }}
+        </a>
+      </h3>
+
+      <p class="text-xs text-brand-muted mt-1 line-clamp-1">
+        {% if product.product_type == 'FRAME' and product.photo_size %}
+          Fits: {{ product.photo_size }} • {{ product.material|default:"Solid Seasoned Wood" }}
+        {% elif product.product_type == 'MIRROR' and product.shape %}
+          {{ product.get_shape_display }} • {{ product.size|default:"Architectural Wall Mirror" }}
+        {% else %}
+          {{ product.material|default:"Handcrafted Home Decor" }}
+        {% endif %}
+      </p>
+    </div>
+
+    <div class="mt-4 pt-3.5 border-t border-brand-border/70 flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
+      <div class="flex flex-col items-start gap-0.5 xl:flex-row xl:items-baseline xl:gap-2">
+        <span class="text-base sm:text-lg font-bold text-brand-black whitespace-nowrap">
+          {{ product.price|pkr }}
+        </span>
+        {% if product.is_on_sale %}
+          <span class="text-xs text-brand-muted line-through font-normal whitespace-nowrap">
+            {{ product.regular_price|pkr }}
+          </span>
+        {% endif %}
+      </div>
+
+      {% if product.is_in_stock %}
+        <div class="flex items-center gap-1 self-end xl:self-auto">
+          <!-- WhatsApp quick inquire button -->
+          <a href="https://wa.me/923012581283?text=Salam%20Nisar's%20Frame%20Collection!%20I%20am%20inquiry%20about%20{{ product.name|urlencode }}%20(SKU:%20{{ product.sku }})." target="_blank" rel="noopener noreferrer" class="p-2 text-brand-muted hover:text-[#25D366] transition" title="Ask on WhatsApp">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+          </a>
+
+          <!-- Add to cart -->
+          <form action="{% url 'cart:cart_add' product.id %}" method="POST" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="quantity" value="1">
+            <input type="hidden" name="next" value="{{ request.get_full_path }}">
+            <button type="submit" class="p-2 text-brand-charcoal hover:text-white hover:bg-brand-black border border-brand-border hover:border-brand-black rounded transition shadow-xs" title="Add to Cart">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path></svg>
+            </button>
+          </form>
+        </div>
+      {% else %}
+        <span class="text-[11px] text-brand-muted font-medium">Sold Out</span>
+      {% endif %}
+    </div>
+
+  </div>
+
+</div>

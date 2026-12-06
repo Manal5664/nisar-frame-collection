@@ -1,0 +1,109 @@
+{% extends 'store_admin/base_admin.html' %}
+{% load store_tags %}
+
+{% block title %}Inventory & Stock Control — Nisar's Frame Collection Control Panel{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-zinc-900">Inventory & Stock Control</h1>
+      <p class="text-xs text-zinc-500">Monitor stock levels, set reorder thresholds, and adjust unit quantities</p>
+    </div>
+  </div>
+
+  <!-- Filters & Search -->
+  <div class="bg-white border border-admin-border rounded-lg p-4 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+    <div class="flex items-center gap-2 text-xs">
+      <a href="{% url 'store_admin:inventory' %}" class="px-3 py-1.5 rounded font-semibold {% if not filter_status %}bg-zinc-900 text-white{% else %}bg-zinc-100 text-zinc-700 hover:bg-zinc-200{% endif %}">
+        All Stock
+      </a>
+      <a href="{% url 'store_admin:inventory' %}?stock_status=low" class="px-3 py-1.5 rounded font-semibold {% if filter_status == 'low' %}bg-amber-600 text-white{% else %}bg-amber-50 text-amber-800 hover:bg-amber-100{% endif %}">
+        Low Stock
+      </a>
+      <a href="{% url 'store_admin:inventory' %}?stock_status=out" class="px-3 py-1.5 rounded font-semibold {% if filter_status == 'out' %}bg-rose-600 text-white{% else %}bg-rose-50 text-rose-800 hover:bg-rose-100{% endif %}">
+        Out of Stock
+      </a>
+      <a href="{% url 'store_admin:inventory' %}?stock_status=in" class="px-3 py-1.5 rounded font-semibold {% if filter_status == 'in' %}bg-emerald-600 text-white{% else %}bg-emerald-50 text-emerald-800 hover:bg-emerald-100{% endif %}">
+        In Stock
+      </a>
+    </div>
+
+    <form method="GET" action="" class="flex gap-2 w-full sm:w-auto">
+      {% if filter_status %}<input type="hidden" name="stock_status" value="{{ filter_status }}">{% endif %}
+      <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search by name, SKU..." class="p-2 text-xs border border-zinc-300 rounded focus:border-admin-primary outline-none">
+      <button type="submit" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold rounded text-xs">Search</button>
+    </form>
+  </div>
+
+  <!-- Inventory Table -->
+  <div class="bg-white border border-admin-border rounded-lg shadow-sm overflow-hidden">
+    <table class="w-full text-xs text-left">
+      <thead class="bg-zinc-50 text-zinc-500 uppercase text-[10px] border-b border-admin-border">
+        <tr>
+          <th class="py-3 px-4">Product Name</th>
+          <th class="py-3 px-4">SKU</th>
+          <th class="py-3 px-4">Category</th>
+          <th class="py-3 px-4">Status</th>
+          <th class="py-3 px-4">Threshold</th>
+          <th class="py-3 px-4">Units Available</th>
+          <th class="py-3 px-4 text-right">Quick Stock Update</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-admin-border">
+        {% for p in products %}
+          <tr class="hover:bg-zinc-50 transition">
+            <td class="py-3 px-4 font-bold text-zinc-900">
+              <a href="{% url 'store_admin:product_edit' p.id %}" class="hover:text-admin-primary">
+                {{ p.name }}
+              </a>
+            </td>
+            <td class="py-3 px-4 font-mono text-zinc-500">{{ p.sku }}</td>
+            <td class="py-3 px-4 text-zinc-600">{{ p.category.name }}</td>
+            <td class="py-3 px-4">
+              {% if p.stock_quantity == 0 %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-rose-100 text-rose-800">Out of Stock</span>
+              {% elif p.is_low_stock %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-100 text-amber-800">Low Stock</span>
+              {% else %}
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800">In Stock</span>
+              {% endif %}
+            </td>
+            <td class="py-3 px-4 text-zinc-500">{{ p.low_stock_threshold }} units</td>
+            <td class="py-3 px-4 font-bold text-zinc-900 text-sm">{{ p.stock_quantity }}</td>
+            <td class="py-3 px-4 text-right">
+              <form method="POST" action="" class="inline-flex items-center gap-1 justify-end">
+                {% csrf_token %}
+                <input type="hidden" name="product_id" value="{{ p.id }}">
+                <input type="number" name="stock_quantity" min="0" value="{{ p.stock_quantity }}" class="w-16 p-1 text-xs border border-zinc-300 rounded text-center font-bold focus:border-admin-primary outline-none">
+                <button type="submit" class="px-2.5 py-1 bg-zinc-800 hover:bg-zinc-700 text-white rounded font-semibold text-[11px]">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="py-8 text-center text-zinc-400">No inventory records found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Pagination -->
+    {% if products.has_other_pages %}
+    <div class="p-4 border-t border-admin-border flex items-center justify-between text-xs">
+      <span class="text-zinc-500">Page {{ products.number }} of {{ products.paginator.num_pages }}</span>
+      <div class="flex gap-2">
+        {% if products.has_previous %}
+          <a href="?page={{ products.previous_page_number }}{% if filter_status %}&stock_status={{ filter_status }}{% endif %}" class="px-3 py-1 border border-zinc-300 rounded hover:bg-zinc-50">&laquo; Previous</a>
+        {% endif %}
+        {% if products.has_next %}
+          <a href="?page={{ products.next_page_number }}{% if filter_status %}&stock_status={{ filter_status }}{% endif %}" class="px-3 py-1 border border-zinc-300 rounded hover:bg-zinc-50">Next &raquo;</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

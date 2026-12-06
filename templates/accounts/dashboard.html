@@ -1,0 +1,196 @@
+{% extends 'accounts/account_layout.html' %}
+{% load store_tags %}
+
+{% block account_content %}
+<div class="space-y-8">
+  
+  <!-- 1. WELCOME BANNER / HERO SECTION -->
+  <div class="bg-gradient-to-r from-brand-charcoal to-brand-black text-white rounded-2xl p-6 sm:p-8 shadow-md relative overflow-hidden">
+    <div class="absolute -right-8 -bottom-8 w-48 h-48 rounded-full bg-brand-gold/10 pointer-events-none"></div>
+    <div class="relative z-10 max-w-2xl space-y-2">
+      <span class="text-[10px] uppercase tracking-[0.25em] text-brand-gold font-bold">Client Dashboard</span>
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold tracking-tight">
+        Welcome back, {{ user.first_name|default:user.username }}
+      </h2>
+      <p class="text-xs sm:text-sm text-brand-ivory/80 leading-relaxed">
+        Track your handcrafted wall frame orders, architectural mirrors in transit, and manage your delivery addresses across Pakistan.
+      </p>
+    </div>
+  </div>
+
+  <!-- 2. 4 PREMIUM OVERVIEW CARDS -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    
+    <!-- Card 1: Total Orders & Purchases -->
+    <div class="bg-white border border-brand-border rounded-xl p-5 shadow-sm hover:border-brand-gold/60 transition group flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Total Orders</span>
+        <div class="w-8 h-8 rounded-lg bg-brand-cream border border-brand-border flex items-center justify-center text-brand-gold group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        </div>
+      </div>
+      <div class="mt-4">
+        <span class="font-serif text-3xl font-bold text-brand-black block">{{ total_orders }}</span>
+        <span class="text-[11px] text-brand-muted mt-0.5 block">Lifetime: {{ total_spent|pkr }}</span>
+      </div>
+    </div>
+
+    <!-- Card 2: Active Orders / Shipment Tracker -->
+    <div class="bg-white border border-brand-border rounded-xl p-5 shadow-sm hover:border-brand-gold/60 transition group flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Active Orders</span>
+        <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-600 group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h1M5 17a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+        </div>
+      </div>
+      <div class="mt-4">
+        <span class="font-serif text-3xl font-bold text-brand-black block">{{ active_orders_count }}</span>
+        <span class="text-[11px] text-brand-muted mt-0.5 block truncate">
+          {% if latest_order and active_orders_count > 0 %}
+            #{{ latest_order.order_number }} ({{ latest_order.get_status_display }})
+          {% else %}
+            No pending shipments
+          {% endif %}
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 3: Saved City & Address (Dynamically from Profile) -->
+    <div class="bg-white border border-brand-border rounded-xl p-5 shadow-sm hover:border-brand-gold/60 transition group flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Saved City</span>
+        <div class="w-8 h-8 rounded-lg bg-brand-cream border border-brand-border flex items-center justify-center text-brand-gold group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        </div>
+      </div>
+      <div class="mt-4">
+        <span class="font-serif text-2xl font-bold text-brand-black block truncate">
+          {{ profile.city|default:"Not Set" }}
+        </span>
+        <a href="{% url 'accounts:profile' %}" class="text-[11px] text-brand-gold hover:underline font-semibold mt-0.5 inline-block">
+          Edit Default Address &rarr;
+        </a>
+      </div>
+    </div>
+
+    <!-- Card 4: Direct Hotline & WhatsApp -->
+    <div class="bg-white border border-brand-border rounded-xl p-5 shadow-sm hover:border-brand-gold/60 transition group flex flex-col justify-between">
+      <div class="flex items-center justify-between">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-brand-muted">Workshop Hotline</span>
+        <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#25D366] group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+        </div>
+      </div>
+      <div class="mt-4">
+        <a href="tel:+923012581283" class="font-semibold text-brand-black hover:text-brand-gold transition text-sm block">
+          +92 301 2581283
+        </a>
+        <a href="https://wa.me/923012581283" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#25D366] hover:underline font-semibold mt-0.5 inline-block">
+          Chat on WhatsApp &rarr;
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 3. QUICK ACTIONS BAR -->
+  <div class="bg-brand-cream/60 border border-brand-border rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+    <span class="font-semibold text-brand-charcoal">Quick Shortcuts:</span>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'catalog:frames_list' %}" class="px-3 py-1.5 bg-white border border-brand-border rounded-lg hover:border-brand-gold transition text-brand-charcoal">
+        Browse Wall Frames
+      </a>
+      <a href="{% url 'catalog:mirrors_list' %}" class="px-3 py-1.5 bg-white border border-brand-border rounded-lg hover:border-brand-gold transition text-brand-charcoal">
+        Browse Mirrors
+      </a>
+      <a href="{% url 'core:track_order' %}" class="px-3 py-1.5 bg-white border border-brand-border rounded-lg hover:border-brand-gold transition text-brand-charcoal">
+        Track Order ID
+      </a>
+      <a href="https://wa.me/923012581283?text=Salam%20Nisar's%20Frame!%20I%20need%20custom%20size%20frames." target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 bg-brand-gold hover:bg-brand-goldHover text-white rounded-lg transition font-medium">
+        Custom Size Request
+      </a>
+    </div>
+  </div>
+
+  <!-- 4. RECENT ORDERS SECTION -->
+  <div class="bg-white border border-brand-border rounded-xl p-6 sm:p-8 shadow-sm">
+    <div class="flex items-center justify-between pb-4 border-b border-brand-border mb-6">
+      <div>
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-brand-black">Recent Orders</h3>
+        <p class="text-xs text-brand-muted mt-0.5">Your most recent purchases and live dispatch status</p>
+      </div>
+      <a href="{% url 'accounts:my_orders' %}" class="text-xs text-brand-gold hover:text-brand-goldHover font-semibold uppercase tracking-wider underline underline-offset-4">
+        View All Orders &rarr;
+      </a>
+    </div>
+
+    {% if recent_orders %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="text-brand-muted uppercase text-[10px] tracking-wider border-b border-brand-border bg-brand-cream/40">
+            <tr>
+              <th class="py-3 px-3">Order #</th>
+              <th class="py-3 px-3">Date</th>
+              <th class="py-3 px-3">City</th>
+              <th class="py-3 px-3">Total (COD)</th>
+              <th class="py-3 px-3">Delivery Status</th>
+              <th class="py-3 px-3 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-brand-border">
+            {% for ord in recent_orders %}
+              <tr class="hover:bg-brand-cream/30 transition">
+                <td class="py-3.5 px-3 font-mono font-bold text-brand-black">
+                  <a href="{% url 'accounts:order_detail' ord.order_number %}" class="hover:text-brand-gold transition">
+                    #{{ ord.order_number }}
+                  </a>
+                </td>
+                <td class="py-3.5 px-3 text-brand-muted whitespace-nowrap">
+                  {{ ord.created_at|date:"M d, Y" }}
+                </td>
+                <td class="py-3.5 px-3 font-medium text-brand-charcoal">
+                  {{ ord.city }}
+                </td>
+                <td class="py-3.5 px-3 font-semibold text-brand-black whitespace-nowrap">
+                  {{ ord.grand_total|pkr }}
+                </td>
+                <td class="py-3.5 px-3">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider
+                    {% if ord.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800
+                    {% elif ord.status == 'CANCELLED' %}bg-red-100 text-red-800
+                    {% elif ord.status == 'SHIPPED' %}bg-blue-100 text-blue-800
+                    {% elif ord.status == 'CONFIRMED' or ord.status == 'PROCESSING' %}bg-purple-100 text-purple-800
+                    {% else %}bg-amber-100 text-amber-800{% endif %}">
+                    {{ ord.get_status_display }}
+                  </span>
+                </td>
+                <td class="py-3.5 px-3 text-right whitespace-nowrap">
+                  <a href="{% url 'accounts:order_detail' ord.order_number %}" class="px-3 py-1 bg-brand-cream hover:bg-brand-sand/60 border border-brand-border text-brand-charcoal hover:text-brand-gold rounded font-medium transition text-[11px]">
+                    View Details
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-12 space-y-3">
+        <div class="w-12 h-12 mx-auto rounded-full bg-brand-cream border border-brand-border flex items-center justify-center text-brand-muted">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+        </div>
+        <h4 class="font-serif text-lg font-bold text-brand-black">No orders yet</h4>
+        <p class="text-xs text-brand-muted max-w-sm mx-auto">
+          Explore our collection of custom wooden picture frames, certificate holders, and architectural wall mirrors.
+        </p>
+        <div class="pt-2">
+          <a href="{% url 'catalog:product_list' %}" class="inline-block px-5 py-2.5 bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-semibold tracking-wider uppercase rounded transition">
+            Explore Collections
+          </a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

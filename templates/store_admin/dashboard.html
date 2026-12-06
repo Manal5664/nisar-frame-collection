@@ -1,0 +1,189 @@
+{% extends 'store_admin/base_admin.html' %}
+{% load store_tags %}
+
+{% block title %}Dashboard — Nisar's Frame Collection Control Panel{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-8">
+  
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <div>
+      <h1 class="text-2xl font-bold text-zinc-900">Dashboard Overview</h1>
+      <p class="text-xs text-zinc-500">Live operational metrics from PostgreSQL database</p>
+    </div>
+    <div class="flex items-center gap-2">
+      <a href="{% url 'store_admin:product_create' %}" class="px-3.5 py-2 bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold rounded uppercase tracking-wider transition">
+        + Add New Product
+      </a>
+      <a href="{% url 'store_admin:category_create' %}" class="px-3.5 py-2 bg-white border border-zinc-300 hover:bg-zinc-50 text-zinc-800 text-xs font-semibold rounded uppercase tracking-wider transition">
+        + Add Category
+      </a>
+    </div>
+  </div>
+
+  <!-- Key Metrics Row -->
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    
+    <div class="bg-white border border-admin-border p-5 rounded-lg shadow-sm">
+      <div class="flex items-center justify-between text-xs text-zinc-500 mb-2">
+        <span class="uppercase tracking-wider font-semibold">Today's Orders</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      </div>
+      <span class="text-3xl font-bold text-zinc-900">{{ today_orders }}</span>
+      <p class="text-[11px] text-zinc-400 mt-1">Total Orders: {{ total_orders }}</p>
+    </div>
+
+    <div class="bg-white border border-admin-border p-5 rounded-lg shadow-sm">
+      <div class="flex items-center justify-between text-xs text-zinc-500 mb-2">
+        <span class="uppercase tracking-wider font-semibold">Pending Orders</span>
+        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+      </div>
+      <span class="text-3xl font-bold text-amber-600">{{ pending_orders }}</span>
+      <p class="text-[11px] text-zinc-400 mt-1"><a href="{% url 'store_admin:order_list' %}?status=PENDING" class="underline text-amber-700">Review pending</a></p>
+    </div>
+
+    <div class="bg-white border border-admin-border p-5 rounded-lg shadow-sm">
+      <div class="flex items-center justify-between text-xs text-zinc-500 mb-2">
+        <span class="uppercase tracking-wider font-semibold">Store Revenue</span>
+        <span class="w-2 h-2 rounded-full bg-blue-500"></span>
+      </div>
+      <span class="text-2xl sm:text-3xl font-bold text-zinc-900">{{ revenue|pkr }}</span>
+      <p class="text-[11px] text-zinc-400 mt-1">Excludes cancelled orders</p>
+    </div>
+
+    <div class="bg-white border border-admin-border p-5 rounded-lg shadow-sm">
+      <div class="flex items-center justify-between text-xs text-zinc-500 mb-2">
+        <span class="uppercase tracking-wider font-semibold">Low Stock Items</span>
+        {% if low_stock_products > 0 %}
+          <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+        {% endif %}
+      </div>
+      <span class="text-3xl font-bold {% if low_stock_products > 0 %}text-rose-600{% else %}text-zinc-900{% endif %}">
+        {{ low_stock_products }}
+      </span>
+      <p class="text-[11px] text-zinc-400 mt-1"><a href="{% url 'store_admin:inventory' %}?stock_status=low" class="underline text-zinc-600">View inventory</a></p>
+    </div>
+
+  </div>
+
+  <!-- Secondary Metrics: Catalog & Customers -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+    <div class="bg-white border border-admin-border p-4 rounded-lg flex items-center justify-between">
+      <div>
+        <span class="text-xs text-zinc-500 uppercase tracking-wider block font-semibold">Active Products in Catalog</span>
+        <span class="text-xl font-bold text-zinc-800">{{ total_products }} Items</span>
+      </div>
+      <a href="{% url 'store_admin:product_list' %}" class="text-xs text-admin-primary hover:underline font-semibold">Manage Products &rarr;</a>
+    </div>
+
+    <div class="bg-white border border-admin-border p-4 rounded-lg flex items-center justify-between">
+      <div>
+        <span class="text-xs text-zinc-500 uppercase tracking-wider block font-semibold">Registered Customers</span>
+        <span class="text-xl font-bold text-zinc-800">{{ total_customers }} Customers</span>
+      </div>
+      <a href="{% url 'store_admin:customer_list' %}" class="text-xs text-admin-primary hover:underline font-semibold">View Directory &rarr;</a>
+    </div>
+  </div>
+
+  <!-- Main Tables Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    
+    <!-- Recent Orders (8 cols) -->
+    <div class="lg:col-span-8 bg-white border border-admin-border rounded-lg shadow-sm">
+      <div class="p-5 border-b border-admin-border flex items-center justify-between">
+        <h2 class="text-sm font-bold text-zinc-900 uppercase tracking-wider">Recent Orders</h2>
+        <a href="{% url 'store_admin:order_list' %}" class="text-xs text-admin-primary hover:underline font-semibold">View All Orders</a>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-xs text-left">
+          <thead class="bg-zinc-50 text-zinc-500 uppercase text-[10px] border-b border-admin-border">
+            <tr>
+              <th class="py-3 px-4">Order #</th>
+              <th class="py-3 px-4">Customer</th>
+              <th class="py-3 px-4">City</th>
+              <th class="py-3 px-4">Total</th>
+              <th class="py-3 px-4">Status</th>
+              <th class="py-3 px-4 text-right">Action</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-admin-border">
+            {% for ord in recent_orders %}
+              <tr class="hover:bg-zinc-50/60 transition">
+                <td class="py-3 px-4 font-mono font-bold text-zinc-900">
+                  <a href="{% url 'store_admin:order_detail' ord.order_number %}" class="hover:text-admin-primary">
+                    #{{ ord.order_number }}
+                  </a>
+                </td>
+                <td class="py-3 px-4 font-medium">{{ ord.full_name }}</td>
+                <td class="py-3 px-4 text-zinc-500">{{ ord.city }}</td>
+                <td class="py-3 px-4 font-semibold">{{ ord.grand_total|pkr }}</td>
+                <td class="py-3 px-4">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase {% if ord.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800{% elif ord.status == 'CANCELLED' %}bg-red-100 text-red-800{% elif ord.status == 'PENDING' %}bg-amber-100 text-amber-800{% else %}bg-blue-100 text-blue-800{% endif %}">
+                    {{ ord.get_status_display }}
+                  </span>
+                </td>
+                <td class="py-3 px-4 text-right">
+                  <a href="{% url 'store_admin:order_detail' ord.order_number %}" class="text-admin-primary hover:underline font-semibold">Manage</a>
+                </td>
+              </tr>
+            {% empty %}
+              <tr>
+                <td colspan="6" class="text-center py-8 text-zinc-400">No orders received yet.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Status Breakdown & Low Stock (4 cols) -->
+    <div class="lg:col-span-4 space-y-6">
+      
+      <!-- Order Pipeline Breakdown -->
+      <div class="bg-white border border-admin-border rounded-lg p-5 shadow-sm space-y-3">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-900 pb-2 border-b border-admin-border">
+          Order Pipeline Status
+        </h2>
+        <div class="space-y-2 text-xs">
+          {% for status_key, count in status_counts.items %}
+            <div class="flex items-center justify-between text-zinc-700">
+              <span>{{ status_key|title }}</span>
+              <span class="font-bold px-2 py-0.5 bg-zinc-100 rounded text-zinc-900">{{ count }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Low Stock Alerts -->
+      <div class="bg-white border border-admin-border rounded-lg p-5 shadow-sm space-y-3">
+        <div class="flex items-center justify-between pb-2 border-b border-admin-border">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-900">Low Stock Warning</h2>
+          <a href="{% url 'store_admin:inventory' %}" class="text-[11px] text-admin-primary hover:underline">All Inventory</a>
+        </div>
+        {% if low_stock_alerts %}
+          <div class="divide-y divide-admin-border text-xs">
+            {% for p in low_stock_alerts %}
+              <div class="py-2.5 flex items-center justify-between">
+                <div>
+                  <p class="font-semibold text-zinc-800 line-clamp-1">{{ p.name }}</p>
+                  <p class="text-[10px] text-zinc-400">SKU: {{ p.sku }}</p>
+                </div>
+                <span class="font-bold text-rose-600 bg-rose-50 px-2 py-0.5 rounded text-[11px]">
+                  {{ p.stock_quantity }} left
+                </span>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-xs text-zinc-400 py-3">All catalog products have healthy inventory levels.</p>
+        {% endif %}
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

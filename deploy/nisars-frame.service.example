@@ -1,0 +1,22 @@
+[Unit]
+Description=Nisar's Frame Collection Django service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=nisars-frame
+Group=www-data
+WorkingDirectory=/srv/nisars-frame/app
+EnvironmentFile=/etc/nisars-frame/production.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings_production
+ExecStart=/srv/nisars-frame/venv/bin/gunicorn config.wsgi:application --bind 127.0.0.1:8000 --workers 3 --timeout 45 --error-logfile -
+Restart=on-failure
+RestartSec=5
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/nisars-frame/media /srv/nisars-frame/runtime_cache
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+{% load store_tags %}
+
+{% block title %}Order Confirmed #{{ order.order_number }} — Nisar's Frame Collection{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+  
+  <div class="bg-white border border-brand-border rounded-lg p-8 sm:p-12 shadow-sm text-center">
+    
+    <!-- Success Badge -->
+    <div class="w-16 h-16 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center mx-auto mb-5">
+      <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+    </div>
+
+    <span class="text-xs uppercase tracking-[0.25em] text-brand-gold font-semibold">Thank You For Your Order</span>
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-brand-black mt-1">
+      Your Order Has Been Placed!
+    </h1>
+    <p class="text-xs sm:text-sm text-brand-muted mt-2 max-w-lg mx-auto">
+      We have received your order. Our team in Karachi is preparing your frames and mirrors with protective crating.
+    </p>
+
+    <!-- Order Number Badge -->
+    <div class="my-6 inline-block bg-brand-cream border border-brand-border px-6 py-3 rounded">
+      <span class="text-xs uppercase tracking-wider text-brand-muted block">Order Reference Number</span>
+      <span class="font-mono text-xl sm:text-2xl font-bold text-brand-black">{{ order.order_number }}</span>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+      <a href="{% url 'core:track_order' %}?order_number={{ order.order_number }}&contact={{ order.phone_number }}" class="px-6 py-3 bg-brand-black hover:bg-brand-charcoal text-white text-xs font-semibold tracking-wider uppercase rounded transition">
+        Track Your Order Status
+      </a>
+      <a href="{% url 'catalog:product_list' %}" class="px-6 py-3 bg-white border border-brand-border hover:border-brand-gold text-brand-charcoal text-xs font-semibold tracking-wider uppercase rounded transition">
+        Continue Shopping
+      </a>
+    </div>
+
+  </div>
+
+  <!-- Order Details Breakdown -->
+  <div class="mt-10 grid grid-cols-1 md:grid-cols-12 gap-8">
+    
+    <!-- Itemized List -->
+    <div class="md:col-span-7 bg-white border border-brand-border rounded-lg p-6 shadow-sm">
+      <h2 class="font-serif text-lg font-bold text-brand-black pb-3 border-b border-brand-border">Purchased Items</h2>
+      <div class="divide-y divide-brand-border">
+        {% for item in order.items.all %}
+          <div class="py-4 flex items-center justify-between gap-4">
+            <div>
+              <h4 class="text-xs font-bold text-brand-black">{{ item.product_name_snapshot }}</h4>
+              <p class="text-[11px] text-brand-muted">SKU: {{ item.sku_snapshot }} • Qty: {{ item.quantity }} × {{ item.unit_price_snapshot|pkr }}</p>
+            </div>
+            <span class="text-xs font-semibold text-brand-black">{{ item.line_total|pkr }}</span>
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="pt-4 border-t border-brand-border space-y-2 text-xs text-brand-charcoal">
+        <div class="flex justify-between">
+          <span>Subtotal</span>
+          <strong>{{ order.subtotal|pkr }}</strong>
+        </div>
+        <div class="flex justify-between">
+          <span>Nationwide Shipping</span>
+          <span>{% if order.delivery_fee == 0 %}FREE{% else %}{{ order.delivery_fee|pkr }}{% endif %}</span>
+        </div>
+        <div class="flex justify-between text-sm font-bold text-brand-black pt-2 border-t border-brand-border">
+          <span>Grand Total (Pay on Delivery)</span>
+          <span>{{ order.grand_total|pkr }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Delivery & Contact Info Snapshot -->
+    <div class="md:col-span-5 bg-white border border-brand-border rounded-lg p-6 shadow-sm space-y-4 text-xs text-brand-charcoal">
+      <h2 class="font-serif text-lg font-bold text-brand-black pb-3 border-b border-brand-border">Delivery Information</h2>
+      
+      <div>
+        <span class="text-brand-muted uppercase text-[10px] tracking-wider block">Recipient</span>
+        <strong class="text-sm text-brand-black">{{ order.full_name }}</strong>
+      </div>
+
+      <div>
+        <span class="text-brand-muted uppercase text-[10px] tracking-wider block">Contact</span>
+        <p>{{ order.phone_number }}</p>
+        <p>{{ order.email }}</p>
+      </div>
+
+      <div>
+        <span class="text-brand-muted uppercase text-[10px] tracking-wider block">Shipping Address</span>
+        <p class="leading-relaxed">{{ order.address_line }}</p>
+        {% if order.area %}<p>{{ order.area }}</p>{% endif %}
+        <p><strong>{{ order.city }}</strong>{% if order.postal_code %}, {{ order.postal_code }}{% endif %}</p>
+      </div>
+
+      <div>
+        <span class="text-brand-muted uppercase text-[10px] tracking-wider block">Payment</span>
+        <span class="inline-block bg-brand-cream border border-brand-border px-2.5 py-1 rounded font-semibold text-brand-gold mt-0.5">
+          Cash on Delivery (COD)
+        </span>
+      </div>
+
+      {% if order.delivery_notes %}
+      <div>
+        <span class="text-brand-muted uppercase text-[10px] tracking-wider block">Customer Notes</span>
+        <p class="italic text-brand-muted">{{ order.delivery_notes }}</p>
+      </div>
+      {% endif %}
+
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

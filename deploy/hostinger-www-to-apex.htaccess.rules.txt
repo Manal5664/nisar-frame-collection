@@ -1,0 +1,6 @@
+# Add near the top of the existing
+# /home/<account>/domains/nisarframecollection.com/public_html/.htaccess,
+# immediately after its RewriteEngine On line. Keep Hostinger's generated
+# application-routing rules below this rule.
+RewriteCond %{HTTP_HOST} ^www\.nisarframecollection\.com$ [NC]
+RewriteRule ^ https://nisarframecollection.com%{REQUEST_URI} [R=308,L,NE]

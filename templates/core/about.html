@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+
+{% block title %}About Us — Handcrafted Frames & Mirrors | Nisar's Frame Collection{% endblock %}
+{% block meta_description %}Learn about Nisar's Frame Collection, an established physical home decor workshop and framing boutique in Karachi, Pakistan.{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-brand-border py-14">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <span class="text-xs uppercase tracking-[0.25em] text-brand-gold font-bold">Established Physical Workshop</span>
+    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-black mt-2">The Story of Nisar's Frame Collection</h1>
+    <p class="text-sm sm:text-base text-brand-muted mt-3 max-w-2xl mx-auto leading-relaxed">
+      Crafting architectural timber mouldings, exhibition-grade photo frames, and statement mirrors for homes and galleries across Pakistan.
+    </p>
+  </div>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+  
+  <!-- Section 1: Origins -->
+  <div class="space-y-4">
+    <span class="text-xs uppercase tracking-widest text-brand-gold font-bold">Our Heritage</span>
+    <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-black">Two Decades of Passionate Wood & Glass Craft</h2>
+    <div class="prose text-sm text-brand-charcoal/90 leading-relaxed space-y-4">
+      <p>
+        Founded as a dedicated artisanal framing studio in Karachi, <strong>Nisar's Frame Collection</strong> began with a clear, uncompromising philosophy: every cherished family portrait, diploma, fine art canvas, and reflection deserves exceptional architectural framing.
+      </p>
+      <p>
+        Over the years, we expanded from our physical workshop into a premier online home-decor destination, serving discerning homeowners, art collectors, architectural firms, and interior design practices nationwide. We strictly specialize in <strong>home decor frames and wall mirrors</strong> — from traditional hand-carved gold leaf baroque profiles to sleek minimalist aluminum gallery systems.
+      </p>
+    </div>
+  </div>
+
+  <!-- Section 2: Core Workshop Values -->
+  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="bg-white border border-brand-border rounded-lg p-6 space-y-2">
+      <h3 class="font-serif text-lg font-bold text-brand-black">Authentic Timbers</h3>
+      <p class="text-xs text-brand-muted leading-relaxed">
+        We kiln-dry seasoned walnut, white oak, ash, and teak to withstand the diverse humidity and seasonal shifts of Pakistan without warping.
+      </p>
+    </div>
+
+    <div class="bg-white border border-brand-border rounded-lg p-6 space-y-2">
+      <h3 class="font-serif text-lg font-bold text-brand-black">Conservation Glazing</h3>
+      <p class="text-xs text-brand-muted leading-relaxed">
+        We utilize distortion-free 5mm silver backed float mirrors and 2mm optical float glass paired with acid-free matboards.
+      </p>
+    </div>
+
+    <div class="bg-white border border-brand-border rounded-lg p-6 space-y-2">
+      <h3 class="font-serif text-lg font-bold text-brand-black">Crated Nationwide Transit</h3>
+      <p class="text-xs text-brand-muted leading-relaxed">
+        Glass requires specialist protection. Every order dispatched outside our Karachi showroom is enclosed in reinforced shockproof wooden packaging.
+      </p>
+    </div>
+  </div>
+
+  <!-- Section 3: Visit Us -->
+  <div class="bg-brand-cream border border-brand-border rounded-xl p-8 sm:p-10 text-center space-y-5">
+    <span class="text-xs uppercase tracking-widest text-brand-gold font-semibold">Physical Showroom</span>
+    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-brand-black">Experience the Craft in Person</h3>
+    <p class="text-xs sm:text-sm text-brand-muted max-w-lg mx-auto leading-relaxed">
+      Visit our physical workshop showroom in Karachi to explore over 300 moulding profiles, bevel glass samples, and oversized wall mirror installations.
+    </p>
+    <div class="pt-2 text-xs font-semibold text-brand-charcoal space-y-1">
+      <p class="text-sm font-bold text-brand-black">{{ store_settings.address }}</p>
+      <p class="text-brand-gold pt-1">
+        Phone: <a href="tel:+923012581283" class="hover:underline">+92 301 2581283</a> • 
+        WhatsApp: <a href="https://wa.me/923012581283" target="_blank" rel="noopener noreferrer" class="hover:underline text-[#25D366]">+92 301 2581283</a>
+      </p>
+    </div>
+    <div class="pt-3">
+      <a href="{% url 'core:contact' %}" class="inline-flex items-center gap-2 px-6 py-3 bg-brand-black hover:bg-brand-charcoal text-white rounded text-xs font-semibold uppercase tracking-wider transition">
+        <span>View Shop Location & Google Map</span>
+        <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}

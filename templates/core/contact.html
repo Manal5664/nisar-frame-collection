@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Our Shop & Location — {{ store_settings.store_name|default:"Nisar's Frame" }}{% endblock %}
+{% block meta_description %}Visit Nisar's Frame in Gulberg, Karachi at {{ store_settings.address }}. Showroom hours {{ store_settings.business_hours }}. Call or WhatsApp +92 3012581283 for bespoke wall frames and architectural mirrors.{% endblock %}
+
+{% block content %}
+<!-- 1. PAGE HEADER HERO -->
+<div class="bg-brand-ivory/60 border-b border-brand-border py-14">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <span class="text-xs uppercase tracking-[0.25em] text-brand-gold font-bold">Physical Workshop & Showroom</span>
+    <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-brand-black mt-2">Our Shop & Location</h1>
+    <p class="text-sm sm:text-base text-brand-muted mt-3 max-w-xl mx-auto leading-relaxed">
+      Visit our Gulberg showroom and workshop in Karachi to consult on custom framing dimensions, explore mouldings, or view architectural wall mirrors in person.
+    </p>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-16">
+
+  <!-- 2. OUR SHOP & LOCATION SECTION (2-COL DESKTOP, STACKED MOBILE) -->
+  <section class="bg-white border border-brand-border rounded-xl shadow-sm overflow-hidden" id="shop-location">
+    <div class="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+      
+      <!-- LEFT COLUMN: Shop & Contact Information (5 cols) -->
+      <div class="lg:col-span-5 p-8 sm:p-10 flex flex-col justify-between bg-white border-b lg:border-b-0 lg:border-r border-brand-border space-y-8">
+        <div class="space-y-6">
+          
+          <div>
+            <span class="inline-block text-[10px] uppercase tracking-[0.2em] bg-brand-sand/40 text-brand-wood px-2.5 py-1 rounded font-bold border border-brand-border/60">
+              Karachi Workshop & Showroom
+            </span>
+            <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-black mt-2">
+              {{ store_settings.store_name|default:"Nisar's Frame" }}
+            </h2>
+            <p class="text-xs text-brand-muted mt-1">Specialists in Custom Wall Frames & Architectural Mirrors</p>
+          </div>
+
+          <!-- Address details -->
+          <div class="space-y-2 pt-2">
+            <span class="text-[11px] uppercase tracking-wider text-brand-gold font-bold block">Workshop & Showroom</span>
+            <div class="flex items-start gap-3 text-sm text-brand-charcoal">
+              <svg class="w-5 h-5 text-brand-gold flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+              <div class="leading-relaxed font-medium">
+                <p class="text-brand-black font-semibold">{{ store_settings.address }}</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Working hours -->
+          <div class="space-y-1.5 pt-2 border-t border-brand-border/60">
+            <span class="text-[11px] uppercase tracking-wider text-brand-gold font-bold block">Business Hours</span>
+            <div class="flex items-center gap-2 text-xs text-brand-charcoal">
+              <svg class="w-4 h-4 text-brand-muted flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              <span>{{ store_settings.business_hours|default:"Monday – Saturday: 1:00 AM – 10:00 PM" }}</span>
+            </div>
+            <p class="text-[11px] text-brand-muted pl-6">Sunday: Consultations and custom framing inquiries available on WhatsApp</p>
+          </div>
+
+          <!-- Direct Phone & WhatsApp details -->
+          <div class="space-y-3 pt-2 border-t border-brand-border/60">
+            <span class="text-[11px] uppercase tracking-wider text-brand-gold font-bold block">Direct Lines</span>
+            
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-8 h-8 rounded-full bg-brand-cream border border-brand-border flex items-center justify-center text-brand-gold flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-brand-muted block">Phone</span>
+                <a href="tel:{{ store_settings.phone|default:'+923012581283' }}" class="font-semibold text-brand-black hover:text-brand-gold transition text-base">
+                  {{ store_settings.phone|default:"+92 3012581283" }}
+                </a>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-8 h-8 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#25D366] flex-shrink-0">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-brand-muted block">WhatsApp</span>
+                <a href="https://wa.me/923012581283" target="_blank" rel="noopener noreferrer" class="font-semibold text-brand-black hover:text-[#25D366] transition text-base">
+                  {{ store_settings.whatsapp|default:"+92 3012581283" }}
+                </a>
+              </div>
+            </div>
+
+            {% if store_settings.email %}
+            <div class="flex items-center gap-3 text-sm">
+              <div class="w-8 h-8 rounded-full bg-brand-cream border border-brand-border flex items-center justify-center text-brand-gold flex-shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+              </div>
+              <div>
+                <span class="text-[10px] uppercase tracking-wider text-brand-muted block">Email</span>
+                <span class="font-semibold text-brand-black text-sm">{{ store_settings.email }}</span>
+              </div>
+            </div>
+            {% endif %}
+
+          </div>
+
+        </div>
+
+        <!-- ACTION BUTTONS: Call Now, WhatsApp, and Get Directions -->
+        <div class="space-y-3 pt-6 border-t border-brand-border">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <a href="tel:{{ store_settings.phone|default:'+923012581283' }}" class="inline-flex items-center justify-center gap-2 py-3 px-4 bg-brand-black hover:bg-brand-charcoal text-white rounded text-xs font-semibold tracking-wider uppercase transition shadow-sm">
+              <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+              <span>Call Now</span>
+            </a>
+
+            <a href="https://wa.me/923012581283?text=Salam%20Nisar's%20Frame!%20I%20would%20like%20to%20inquire%20about%20your%20frames%20and%20mirrors." target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center gap-2 py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white rounded text-xs font-semibold tracking-wider uppercase transition shadow-sm">
+              <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+              <span>WhatsApp</span>
+            </a>
+          </div>
+
+          {% if store_settings.google_maps_directions_url %}
+          <a href="{{ store_settings.google_maps_directions_url }}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 py-3 px-4 bg-brand-gold hover:bg-brand-goldHover text-white rounded text-xs font-semibold tracking-wider uppercase transition shadow-sm">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+            <span>Get Directions on Google Maps</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: Responsive Embedded Google Map (7 cols) -->
+      <div class="lg:col-span-7 bg-brand-sand/20 relative flex flex-col">
+        <div class="p-4 bg-brand-cream border-b border-brand-border/60 flex items-center justify-between text-xs text-brand-muted">
+          <div class="flex items-center gap-1.5 font-medium text-brand-charcoal">
+            <svg class="w-4 h-4 text-brand-gold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 20l-5.447-2.724A1 1 0 013 16.382V5.618a1 1 0 011.447-.894L9 7m0 13l6-3m-6 3V7m6 10l4.553 2.276A1 1 0 0021 18.382V7.618a1 1 0 00-.553-.894L15 4m0 13V4m0 0L9 7"/></svg>
+            <span>Showroom Location — Gulberg, Karachi</span>
+          </div>
+          {% if store_settings.google_maps_directions_url %}
+          <a href="{{ store_settings.google_maps_directions_url }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-[11px] font-semibold text-brand-gold hover:underline">
+            <span>Get Directions</span>
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          </a>
+          {% endif %}
+        </div>
+        
+        <!-- Fully responsive Google Map container (100% width, responsive height, no overflow) -->
+        <div class="relative w-full flex-grow min-h-[380px] sm:min-h-[440px] lg:min-h-[520px]">
+          <iframe 
+            src="{{ store_settings.google_maps_embed_url|default:'https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14469.756291689234!2d67.0543204938361!3d24.934149257697368!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3eb33f114c2b77a7%3A0xe96884e9185c6c0a!2sGulberg%2C%20Karachi%2C%20Karachi%20City%2C%20Sindh!5e0!3m2!1sen!2spk!4v1729720000000!5m2!1sen!2spk' }}" 
+            class="absolute inset-0 w-full h-full border-0" 
+            style="border:0;" 
+            allowfullscreen="" 
+            loading="lazy" 
+            referrerpolicy="strict-origin-when-cross-origin"
+            title="{{ store_settings.store_name|default:'Nisar\'s Frame' }} Showroom Location">
+          </iframe>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- 3. INQUIRY / CUSTOM SIZING FORM SECTION -->
+  <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    
+    <div class="lg:col-span-5 space-y-4">
+      <span class="text-xs uppercase tracking-widest text-brand-gold font-bold">Have Specific Dimensions?</span>
+      <h2 class="font-serif text-3xl font-bold text-brand-black">Send a Custom Framing Request</h2>
+      <p class="text-sm text-brand-muted leading-relaxed">
+        Whether you need an oversized gallery wall arrangement, an ornate antique mirror custom-cut to your entryway alcove, or certificates framed in bulk, our team will prepare a tailored estimate.
+      </p>
+      
+      <div class="p-5 bg-brand-cream border border-brand-border rounded-lg space-y-3 text-xs text-brand-charcoal">
+        <h4 class="font-semibold text-brand-black uppercase tracking-wider text-[11px]">Bespoke Workshop Services</h4>
+        <ul class="space-y-2 list-disc list-inside text-brand-muted">
+          <li>Custom archival framing with 4-ply acid-free matboards</li>
+          <li>Full-length wall mirrors, arched vanity mirrors, and round glass</li>
+          <li>On-site mirror delivery and professional wall installation in Karachi</li>
+          <li>Shockproof wooden crating for safe dispatch nationwide</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Form -->
+    <div class="lg:col-span-7 bg-white border border-brand-border rounded-xl p-6 sm:p-8 shadow-sm">
+      <h3 class="font-serif text-2xl font-bold text-brand-black pb-4 border-b border-brand-border mb-6">
+        Online Inquiry Form
+      </h3>
+
+      <form method="POST" action="{% url 'core:contact' %}" class="space-y-5">
+        {% csrf_token %}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+              Your Name <span class="text-red-500">*</span>
+            </label>
+            <input type="text" name="name" required placeholder="e.g. Tariq Mahmood" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+              Phone / WhatsApp <span class="text-red-500">*</span>
+            </label>
+            <input type="text" name="phone" required placeholder="0301 2581283" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+            Inquiry Type
+          </label>
+          <select name="topic" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none bg-white">
+            <option value="custom_frame">Custom Size Wall / Photo Frame</option>
+            <option value="mirror">Architectural Wall or Floor Mirror</option>
+            <option value="order_status">Existing Order Tracking Inquiry</option>
+            <option value="corporate">Corporate / Bulk Awards Framing</option>
+            <option value="other">General Inquiries</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+            Message & Dimensions <span class="text-red-500">*</span>
+          </label>
+          <textarea name="message" rows="5" required placeholder="Provide your artwork sizes (e.g. 24x36 inches), frame color preference (e.g. natural walnut, gold leaf, matte black), or mirror shape..." class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-4 bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-semibold tracking-widest uppercase rounded transition shadow">
+          Send Inquiry
+        </button>
+      </form>
+    </div>
+
+  </section>
+
+</div>
+{% endblock %}

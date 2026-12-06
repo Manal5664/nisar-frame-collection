@@ -1,0 +1,42 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Environment and sensitive credentials
+.env
+.env.local
+.env*
+*.env
+*.env.*
+
+# Static and media files
+media/
+staticfiles/
+/static/_hero-check.html
+*.sqlite3
+*.sqlite
+*.db
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.log
+backups/
+backup/
+*.bak
+*.zip
+db_dump.json
+pgadmin_servers.json
+*.dump
+*.backup
+node_modules/
+dist/
+server/.data/
+.venv/
+npm-debug.log*
+runtime_cache/
+loadtest/results-*/

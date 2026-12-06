@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Sign In — {{ store_settings.store_name|default:"Nisar's Frame" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center py-16 px-4 sm:px-6 lg:px-8">
+  <div class="max-w-md w-full bg-white border border-brand-border rounded-lg p-8 sm:p-10 shadow-sm space-y-6">
+    
+    <div class="text-center">
+      <span class="text-xs uppercase tracking-widest text-brand-gold font-semibold">Customer & Admin Sign In</span>
+      <h1 class="font-serif text-3xl font-bold text-brand-black mt-1">Sign In</h1>
+      <p class="text-xs text-brand-muted mt-2">Sign in to your account or the store admin dashboard</p>
+    </div>
+
+    <form method="POST" action="" class="space-y-4">
+      {% csrf_token %}
+
+      <div>
+        <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+          Email or Username <span class="text-red-500">*</span>
+        </label>
+        <input type="text" name="username" required placeholder="your.email@example.com" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+      </div>
+
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal">
+            Password <span class="text-red-500">*</span>
+          </label>
+        </div>
+        <input type="password" name="password" required placeholder="••••••••" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+      </div>
+
+      <button type="submit" class="w-full py-3.5 bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-semibold tracking-widest uppercase rounded transition shadow">
+        Sign In
+      </button>
+    </form>
+
+    <div class="pt-4 border-t border-brand-border text-center text-xs text-brand-muted space-y-2">
+      <p>Don't have an account yet? <a href="{% url 'accounts:register' %}" class="text-brand-gold font-semibold underline">Register Now</a></p>
+      <p><a href="{% url 'accounts:password_reset' %}" class="text-brand-charcoal underline">Forgot your password?</a></p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load store_tags %}
+
+{% block title %}Shipping & Delivery Policy — Nisar's Frame Collection Pakistan{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-brand-border py-12">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-brand-black">Shipping & Packaging Policy</h1>
+    <p class="text-xs sm:text-sm text-brand-muted mt-2">Delivering fragile home-decor frames and mirrors securely across Pakistan</p>
+  </div>
+</div>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose text-xs sm:text-sm text-brand-charcoal/90 leading-relaxed space-y-6">
+  <h2 class="font-serif text-xl font-bold text-brand-black">1. Nationwide Coverage</h2>
+  <p>Nisar's Frame Collection dispatches across all major cities including Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Multan, Peshawar, Sialkot, and regional districts via reputable logistics partners.</p>
+
+  <h2 class="font-serif text-xl font-bold text-brand-black">2. Delivery Rates & Free Shipping</h2>
+  <p>Our standard flat delivery fee is <strong>{{ store_settings.delivery_fee|pkr }}</strong>. All orders exceeding <strong>{{ store_settings.free_delivery_threshold|pkr }}</strong> qualify automatically for <strong>Free Nationwide Delivery</strong>.</p>
+
+  <h2 class="font-serif text-xl font-bold text-brand-black">3. Delivery Timelines</h2>
+  <ul class="list-disc pl-5 space-y-1">
+    <li><strong>Karachi Metropolitan:</strong> 1 to 3 working days.</li>
+    <li><strong>Lahore, Islamabad & Major Hubs:</strong> 3 to 5 working days.</li>
+    <li><strong>Other Cities & Regional Towns:</strong> 5 to 7 working days.</li>
+  </ul>
+
+  <h2 class="font-serif text-xl font-bold text-brand-black">4. Protective Wooden Crating</h2>
+  <p>Large wall mirrors and multi-piece glass gallery frame sets are packed in custom wooden crates to absorb shock and vibrations during transit. We guarantee pristine condition upon arrival.</p>
+</div>
+{% endblock %}

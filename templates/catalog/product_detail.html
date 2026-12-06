@@ -1,0 +1,343 @@
+{% extends 'base.html' %}
+{% load store_tags static %}
+
+{% block title %}{{ product.seo_title|default:product.name }} — Nisar's Frame Collection{% endblock %}
+{% block meta_description %}{{ product.seo_description|default:product.short_description }}{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ product.seo_title|default:product.name }}{% endblock %}
+{% block og_description %}{{ product.seo_description|default:product.short_description }}{% endblock %}
+{% block og_image %}{% if product.primary_image %}{% if public_site_url %}{{ public_site_url }}{{ product.primary_image.image.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{{ product.primary_image.image.url }}{% endif %}{% endif %}{% endblock %}
+
+{% block extra_head %}
+<!-- Schema.org JSON-LD Structured Data for Google Rich Snippets -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": "{{ product.name }}",
+  "image": [
+    {% for img in images %}"{{ request.scheme }}://{{ request.get_host }}{{ img.image.url }}"{% if not forloop.last %},{% endif %}{% endfor %}
+  ],
+  "description": "{{ product.short_description|escapejs }}",
+  "sku": "{{ product.sku }}",
+  "brand": {
+    "@type": "Brand",
+    "name": "Nisar's Frame Collection"
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": "{{ canonical_url }}",
+    "priceCurrency": "PKR",
+    "price": "{{ product.price }}",
+    "availability": "{% if product.is_in_stock %}https://schema.org/InStock{% else %}https://schema.org/OutOfStock{% endif %}",
+    "itemCondition": "https://schema.org/NewCondition"
+  }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-brand-border py-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav class="flex text-xs text-brand-muted space-x-2" aria-label="Breadcrumb">
+      <a href="{% url 'core:home' %}" class="hover:text-brand-gold">Home</a>
+      <span>/</span>
+      {% if product.product_type == 'FRAME' %}
+        <a href="{% url 'catalog:frames_list' %}" class="hover:text-brand-gold">Frames</a>
+      {% else %}
+        <a href="{% url 'catalog:mirrors_list' %}" class="hover:text-brand-gold">Mirrors</a>
+      {% endif %}
+      <span>/</span>
+      <a href="{{ product.category.get_absolute_url }}" class="hover:text-brand-gold">{{ product.category.name }}</a>
+      <span>/</span>
+      <span class="text-brand-charcoal font-medium truncate">{{ product.name }}</span>
+    </nav>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12" x-data="productGallery()" x-init="init()" @keydown.window.escape="closePreview()" @keydown.window.arrow-left.prevent="if (previewOpen) previous()" @keydown.window.arrow-right.prevent="if (previewOpen) next()">
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+    
+    <!-- LEFT COLUMN: IMAGE GALLERY -->
+    <div class="lg:col-span-7 space-y-4">
+      
+      <!-- Primary Large Display -->
+      <div class="relative h-[min(68vh,720px)] min-h-[320px] bg-[#F7F5F0] border border-brand-border rounded-lg overflow-hidden flex items-center justify-center"
+           @touchstart.passive="touchStart($event)" @touchend.passive="touchEnd($event)">
+        {% if images %}
+          <img x-ref="mainImage" src="{{ product.primary_image.image.url }}" :src="images[activeIndex] ? images[activeIndex].url : ''" :alt="images[activeIndex] ? images[activeIndex].alt : '{{ product.name|escapejs }}'" @click="openPreview()" class="w-full h-full object-contain p-3 sm:p-5 cursor-zoom-in select-none" draggable="false">
+          {% if images|length > 1 %}
+            <button type="button" @click.stop="previous()" aria-label="Previous product image" class="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-brand-black shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-gold">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m15 18-6-6 6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+            <button type="button" @click.stop="next()" aria-label="Next product image" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-3 text-brand-black shadow hover:bg-white focus:outline-none focus:ring-2 focus:ring-brand-gold">
+              <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="m9 18 6-6-6-6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </button>
+          {% endif %}
+          <button type="button" @click="openPreview()" class="absolute bottom-3 right-3 rounded bg-white/90 px-3 py-2 text-xs font-semibold text-brand-black shadow hover:bg-white">Zoom / fullscreen</button>
+        {% else %}
+          <div class="flex h-full w-full items-center justify-center bg-brand-sand/40 text-sm text-brand-muted">No image available</div>
+        {% endif %}
+
+        <!-- Floating Badges -->
+        <div class="absolute top-4 left-4 flex flex-col gap-2">
+          {% if product.is_on_sale %}
+            <span class="bg-red-700 text-white text-xs font-bold uppercase tracking-wider px-3 py-1 rounded shadow">
+              Save {{ product.discount_percent }}%
+            </span>
+          {% endif %}
+          {% if product.is_best_seller %}
+            <span class="bg-brand-black text-white text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded shadow">
+              Best Seller
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Thumbnail Switcher -->
+      {% if images %}
+      <div x-ref="thumbnailList" class="flex gap-3 overflow-x-auto pb-2" aria-label="Product image thumbnails">
+        {% for img in images %}
+          <button type="button" data-gallery-image data-image-url="{{ img.image.url }}" data-image-alt="{{ img.alt_text|default:product.name }}" data-image-primary="{{ img.is_primary|yesno:'true,false' }}" @click="setImage({{ forloop.counter0 }})" :aria-pressed="activeIndex === {{ forloop.counter0 }}" :class="activeIndex === {{ forloop.counter0 }} ? 'border-brand-gold ring-1 ring-brand-gold' : 'border-brand-border'" class="flex h-20 w-20 flex-none items-center justify-center overflow-hidden rounded border bg-white p-1 transition hover:border-brand-gold sm:h-24 sm:w-24">
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="max-h-full max-w-full object-contain">
+          </button>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if images %}
+      <div x-show="previewOpen" x-cloak @click.self="closePreview()" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 p-3 sm:p-8" role="dialog" aria-modal="true" aria-label="Product image preview">
+        <div x-ref="previewStage" class="relative flex h-full w-full items-center justify-center">
+          <button type="button" @click="closePreview()" aria-label="Close preview" class="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-3 text-black">✕</button>
+          <button type="button" @click="toggleFullscreen()" aria-label="Toggle fullscreen" class="absolute right-16 top-2 z-10 rounded bg-white/90 px-3 py-3 text-xs font-semibold text-black">Fullscreen</button>
+          {% if images|length > 1 %}
+          <button type="button" @click="previous()" aria-label="Previous product image" class="absolute left-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-3 text-black sm:left-3">‹</button>
+          <button type="button" @click="next()" aria-label="Next product image" class="absolute right-1 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/90 p-3 text-black sm:right-3">›</button>
+          {% endif %}
+          <img :src="images[activeIndex] ? images[activeIndex].url : ''" :alt="images[activeIndex] ? images[activeIndex].alt : '{{ product.name|escapejs }}'" @click="zoomed = !zoomed" :class="zoomed ? 'max-h-none max-w-none scale-150 cursor-zoom-out' : 'max-h-[90%] max-w-[92%] cursor-zoom-in'" class="object-contain transition-transform duration-200" draggable="false">
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Safe Delivery Banner -->
+      <div class="bg-brand-cream border border-brand-border p-4 rounded-lg flex items-center gap-4 text-xs text-brand-charcoal">
+        <div class="w-10 h-10 rounded-full bg-white border border-brand-border flex items-center justify-center flex-shrink-0 text-brand-gold">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+        </div>
+        <div>
+          <p class="font-semibold text-brand-black">Triple-Layer Protective Crate Shipping</p>
+          <p class="text-brand-muted">Each frame and mirror is wrapped in shock-absorbing foam and crated to ensure safe delivery across Pakistan.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: PRODUCT DETAILS & ACTIONS -->
+    <div class="lg:col-span-5 flex flex-col justify-between">
+      <div>
+        
+        <!-- Category & SKU -->
+        <div class="flex items-center justify-between text-xs uppercase tracking-widest text-brand-muted mb-2">
+          <span>{{ product.category.name }}</span>
+          <span>SKU: {{ product.sku }}</span>
+        </div>
+
+        <!-- Product Title -->
+        <h1 class="font-serif text-3xl sm:text-4xl font-bold text-brand-black leading-tight">
+          {{ product.name }}
+        </h1>
+
+        <!-- Stock Status Pill -->
+        <div class="mt-3">
+          {% if product.stock_status == 'IN_STOCK' %}
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded border border-emerald-200">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span> In Stock (Ready to dispatch)
+            </span>
+          {% elif product.stock_status == 'LOW_STOCK' %}
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-amber-800 bg-amber-50 px-2.5 py-1 rounded border border-amber-200">
+              <span class="w-2 h-2 rounded-full bg-amber-500"></span> Only {{ product.stock_quantity }} remaining in workshop
+            </span>
+          {% else %}
+            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-rose-800 bg-rose-50 px-2.5 py-1 rounded border border-rose-200">
+              <span class="w-2 h-2 rounded-full bg-rose-500"></span> Currently Out of Stock
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Price Section -->
+        <div class="mt-6 flex items-baseline gap-3 pb-6 border-b border-brand-border">
+          <span class="text-3xl font-serif font-bold text-brand-black">
+            {{ product.price|pkr }}
+          </span>
+          {% if product.is_on_sale %}
+            <span class="text-lg text-brand-muted line-through">
+              {{ product.regular_price|pkr }}
+            </span>
+            <span class="text-xs font-bold text-red-700 uppercase tracking-wider">
+              Save {{ product.discount_percent }}%
+            </span>
+          {% endif %}
+          <span class="text-xs text-brand-muted ml-auto">Inclusive of all taxes</span>
+        </div>
+
+        <!-- Short Description -->
+        {% if product.short_description %}
+        <div class="py-5 text-sm text-brand-charcoal/90 leading-relaxed border-b border-brand-border">
+          {{ product.short_description }}
+        </div>
+        {% endif %}
+
+        <!-- Quick Specifications Pills -->
+        <div class="py-5 grid grid-cols-2 gap-3 text-xs border-b border-brand-border">
+          {% if product.material %}
+            <div><span class="text-brand-muted">Material:</span> <strong class="text-brand-black">{{ product.material }}</strong></div>
+          {% endif %}
+          {% if product.color %}
+            <div><span class="text-brand-muted">Finish/Color:</span> <strong class="text-brand-black">{{ product.color }}</strong></div>
+          {% endif %}
+          {% if product.size %}
+            <div><span class="text-brand-muted">Dimensions:</span> <strong class="text-brand-black">{{ product.size }}</strong></div>
+          {% endif %}
+          {% if product.shape %}
+            <div><span class="text-brand-muted">Shape:</span> <strong class="text-brand-black">{{ product.get_shape_display }}</strong></div>
+          {% endif %}
+          {% if product.product_type == 'FRAME' and product.photo_size %}
+            <div><span class="text-brand-muted">Photo Fit:</span> <strong class="text-brand-black">{{ product.photo_size }}</strong></div>
+          {% endif %}
+          {% if product.product_type == 'MIRROR' and product.mounting_info %}
+            <div class="col-span-2"><span class="text-brand-muted">Mounting:</span> <strong class="text-brand-black">{{ product.mounting_info }}</strong></div>
+          {% endif %}
+        </div>
+
+        <!-- Add to Cart / Buy Now Form -->
+        {% if product.is_in_stock %}
+        <form action="{% url 'cart:cart_add' product.id %}" method="POST" class="py-6 space-y-4">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          
+          <!-- Quantity Stepper -->
+          <div class="flex items-center gap-4">
+            <label class="text-xs font-semibold uppercase tracking-wider text-brand-black">Quantity</label>
+            <div class="flex items-center border border-brand-border rounded bg-white">
+              <button type="button" @click="if (quantity > 1) quantity--" class="px-3 py-2 text-brand-charcoal hover:bg-brand-cream transition">&minus;</button>
+              <input type="number" name="quantity" x-model="quantity" min="1" max="{{ product.stock_quantity }}" class="w-12 text-center text-sm font-semibold border-0 focus:ring-0 outline-none">
+              <button type="button" @click="if (quantity < {{ product.stock_quantity }}) quantity++" class="px-3 py-2 text-brand-charcoal hover:bg-brand-cream transition">&plus;</button>
+            </div>
+            <span class="text-xs text-brand-muted">({{ product.stock_quantity }} available)</span>
+          </div>
+
+          <!-- Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button type="submit" class="w-full py-4 px-6 bg-brand-black hover:bg-brand-charcoal text-white text-xs font-semibold tracking-widest uppercase rounded transition shadow">
+              Add to Cart
+            </button>
+            <button type="submit" name="buy_now" value="true" class="w-full py-4 px-6 bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-semibold tracking-widest uppercase rounded transition shadow">
+              Buy Now (COD)
+            </button>
+          </div>
+        </form>
+        {% else %}
+        <div class="py-6">
+          <button disabled class="w-full py-4 bg-brand-border text-brand-muted text-xs font-semibold tracking-widest uppercase rounded cursor-not-allowed">
+            Item Sold Out
+          </button>
+        </div>
+        {% endif %}
+
+        <!-- Direct WhatsApp Inquiry Button -->
+        <div class="pt-2">
+          <a href="{{ whatsapp_link }}" target="_blank" rel="noopener noreferrer" class="w-full py-3 px-4 bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#1b8a43] border border-[#25D366]/30 rounded text-xs font-semibold tracking-wider uppercase flex items-center justify-center gap-2 transition">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+            <span>Ask About This Product on WhatsApp</span>
+          </a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PRODUCT SPECIFICATION & DETAILS TABS -->
+  <div class="mt-20 border-t border-brand-border pt-12" x-data="{ tab: 'description' }">
+    <div class="flex items-center space-x-8 border-b border-brand-border text-sm font-semibold tracking-wider uppercase mb-8">
+      <button @click="tab = 'description'" :class="tab === 'description' ? 'text-brand-gold border-b-2 border-brand-gold' : 'text-brand-muted hover:text-brand-black'" class="pb-3 transition">
+        Full Description
+      </button>
+      <button @click="tab = 'specs'" :class="tab === 'specs' ? 'text-brand-gold border-b-2 border-brand-gold' : 'text-brand-muted hover:text-brand-black'" class="pb-3 transition">
+        Technical Specifications
+      </button>
+      <button @click="tab = 'care'" :class="tab === 'care' ? 'text-brand-gold border-b-2 border-brand-gold' : 'text-brand-muted hover:text-brand-black'" class="pb-3 transition">
+        Care & Maintenance
+      </button>
+      <button @click="tab = 'shipping'" :class="tab === 'shipping' ? 'text-brand-gold border-b-2 border-brand-gold' : 'text-brand-muted hover:text-brand-black'" class="pb-3 transition">
+        Nationwide Delivery
+      </button>
+    </div>
+
+    <!-- Description Panel -->
+    <div x-show="tab === 'description'" class="prose max-w-none text-sm text-brand-charcoal leading-relaxed space-y-4">
+      <p>{{ product.full_description|default:product.short_description|linebreaks }}</p>
+    </div>
+
+    <!-- Specifications Table Panel -->
+    <div x-show="tab === 'specs'" x-cloak class="max-w-2xl">
+      <table class="w-full text-xs text-left border-collapse">
+        <tbody class="divide-y divide-brand-border">
+          <tr><th class="py-3 text-brand-muted font-normal w-1/3">Product Type</th><td class="py-3 font-semibold text-brand-black">{{ product.get_product_type_display }}</td></tr>
+          <tr><th class="py-3 text-brand-muted font-normal">Category</th><td class="py-3 font-semibold text-brand-black">{{ product.category.name }}</td></tr>
+          <tr><th class="py-3 text-brand-muted font-normal">SKU</th><td class="py-3 font-semibold text-brand-black">{{ product.sku }}</td></tr>
+          {% if product.material %}<tr><th class="py-3 text-brand-muted font-normal">Primary Material</th><td class="py-3 font-semibold text-brand-black">{{ product.material }}</td></tr>{% endif %}
+          {% if product.color %}<tr><th class="py-3 text-brand-muted font-normal">Color / Finish</th><td class="py-3 font-semibold text-brand-black">{{ product.color }}</td></tr>{% endif %}
+          {% if product.shape %}<tr><th class="py-3 text-brand-muted font-normal">Profile Shape</th><td class="py-3 font-semibold text-brand-black">{{ product.get_shape_display }}</td></tr>{% endif %}
+          {% if product.size %}<tr><th class="py-3 text-brand-muted font-normal">Dimensions</th><td class="py-3 font-semibold text-brand-black">{{ product.size }}</td></tr>{% endif %}
+          {% if product.width %}<tr><th class="py-3 text-brand-muted font-normal">Width</th><td class="py-3 font-semibold text-brand-black">{{ product.width }}</td></tr>{% endif %}
+          {% if product.height %}<tr><th class="py-3 text-brand-muted font-normal">Height</th><td class="py-3 font-semibold text-brand-black">{{ product.height }}</td></tr>{% endif %}
+          {% if product.depth %}<tr><th class="py-3 text-brand-muted font-normal">Depth / Profile</th><td class="py-3 font-semibold text-brand-black">{{ product.depth }}</td></tr>{% endif %}
+          {% if product.product_type == 'FRAME' and product.photo_size %}<tr><th class="py-3 text-brand-muted font-normal">Photo Size</th><td class="py-3 font-semibold text-brand-black">{{ product.photo_size }}</td></tr>{% endif %}
+          {% if product.product_type == 'FRAME' and product.frame_width %}<tr><th class="py-3 text-brand-muted font-normal">Moulding Width</th><td class="py-3 font-semibold text-brand-black">{{ product.frame_width }}</td></tr>{% endif %}
+          {% if product.product_type == 'MIRROR' and product.diameter %}<tr><th class="py-3 text-brand-muted font-normal">Diameter</th><td class="py-3 font-semibold text-brand-black">{{ product.diameter }}</td></tr>{% endif %}
+          {% if product.mounting_info %}<tr><th class="py-3 text-brand-muted font-normal">Mounting Hardware</th><td class="py-3 font-semibold text-brand-black">{{ product.mounting_info }}</td></tr>{% endif %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Care Panel -->
+    <div x-show="tab === 'care'" x-cloak class="max-w-2xl text-xs text-brand-charcoal space-y-3 leading-relaxed">
+      <p>{{ product.care_instructions|default:"Dust gently with a clean dry microfiber cloth. Never spray glass cleaner directly onto frames; spray onto cloth first. Keep out of direct prolonged exterior sunlight." }}</p>
+    </div>
+
+    <!-- Shipping Panel -->
+    <div x-show="tab === 'shipping'" x-cloak class="max-w-2xl text-xs text-brand-charcoal space-y-3 leading-relaxed">
+      <p>We deliver to Karachi, Lahore, Islamabad, Rawalpindi, Faisalabad, Peshawar, Multan, and all postal addresses across Pakistan.</p>
+      <p><strong>Standard Transit Time:</strong> 3 to 5 business days for major metropolitan hubs; 5 to 7 days for regional districts.</p>
+      <p><strong>Payment:</strong> Cash on Delivery (COD) accepted at doorstep.</p>
+    </div>
+  </div>
+
+  <!-- RELATED PRODUCTS -->
+  {% if related_products %}
+  <div class="mt-24 border-t border-brand-border pt-16">
+    <div class="flex items-center justify-between mb-8">
+      <div>
+        <span class="text-xs font-semibold uppercase tracking-widest text-brand-gold">You May Also Like</span>
+        <h2 class="font-serif text-2xl sm:text-3xl font-bold text-brand-black mt-1">Related Designs</h2>
+      </div>
+      <a href="{% url 'catalog:product_list' %}" class="text-xs uppercase tracking-widest font-semibold text-brand-charcoal hover:text-brand-gold">
+        View All &rarr;
+      </a>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-4 gap-6">
+      {% for rel in related_products %}
+        {% include 'includes/product_card.html' with product=rel %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{% static 'js/product-gallery.js' %}"></script>
+{% endblock %}

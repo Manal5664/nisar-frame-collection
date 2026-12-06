@@ -1,0 +1,130 @@
+{% load static store_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Store Control Panel — Nisar's Frame Collection{% endblock %}</title>
+
+  <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
+  <script defer src="{% static 'vendor/alpine.min.js' %}"></script>
+  <style>[x-cloak] { display: none !important; }</style>
+</head>
+<body class="bg-admin-bg text-zinc-900 font-sans antialiased min-h-screen flex" x-data="{ sidebarOpen: false }">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div x-show="sidebarOpen" x-cloak @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-black/50 lg:hidden"></div>
+
+  <!-- ADMIN SIDEBAR -->
+  <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'" class="fixed inset-y-0 left-0 z-50 w-64 bg-admin-sidebar text-zinc-300 flex flex-col transition-transform duration-200 lg:static lg:translate-x-0">
+    
+    <!-- Brand Title -->
+    <div class="h-16 flex items-center justify-between px-6 border-b border-zinc-800">
+      <div>
+        <span class="text-sm font-bold tracking-wider uppercase text-white block">NISAR'S FRAME COLLECTION</span>
+        <span class="text-[10px] text-zinc-500 uppercase tracking-widest">Control Panel</span>
+      </div>
+      <button @click="sidebarOpen = false" class="lg:hidden text-zinc-400 hover:text-white">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+      </button>
+    </div>
+
+    <!-- Navigation Items -->
+    <nav class="flex-1 p-4 space-y-1 overflow-y-auto text-xs font-medium">
+      <a href="{% url 'store_admin:dashboard' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'dashboard' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        <span>Dashboard</span>
+      </a>
+
+      <a href="{% url 'store_admin:product_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'products' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+        <span>Products Catalog</span>
+      </a>
+
+      <a href="{% url 'store_admin:category_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'categories' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"></path></svg>
+        <span>Categories</span>
+      </a>
+
+      <a href="{% url 'store_admin:order_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'orders' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+        <span>Orders Management</span>
+      </a>
+
+      <a href="{% url 'store_admin:inventory' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'inventory' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path></svg>
+        <span>Inventory & Stock</span>
+      </a>
+
+      <a href="{% url 'store_admin:customer_list' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'customers' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+        <span>Customers Directory</span>
+      </a>
+
+      <a href="{% url 'store_admin:shipping_settings' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'shipping' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10a1 1 0 001 1h1m8-1a1 1 0 01-1 1H9m4-1V8a1 1 0 011-1h2.586a1 1 0 01.707.293l3.414 3.414a1 1 0 01.293.707V16a1 1 0 01-1 1h-1m-6-1a1 1 0 001 1h2m-6 0a2 2 0 104 0m-4 0a2 2 0 114 0m6 0a2 2 0 104 0m-4 0a2 2 0 114 0"/></svg>
+        <span>Shipping & Delivery</span>
+      </a>
+
+      <a href="{% url 'store_admin:settings' %}" class="flex items-center gap-3 px-3 py-2.5 rounded transition {% if active_tab == 'settings' %}bg-zinc-800 text-white font-semibold{% else %}hover:bg-zinc-800/60 hover:text-white{% endif %}">
+        <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+        <span>Store & Homepage Settings</span>
+      </a>
+    </nav>
+
+    <!-- Footer Links in Sidebar -->
+    <div class="p-4 border-t border-zinc-800 text-xs text-zinc-500 space-y-2">
+      <a href="{% url 'core:home' %}" target="_blank" class="flex items-center gap-2 hover:text-white transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        <span>View Live Store</span>
+      </a>
+      <form method="post" action="{% url 'store_admin:logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="block text-red-400 hover:text-red-300">Sign Out Staff</button>
+      </form>
+    </div>
+
+  </aside>
+
+  <!-- MAIN ADMIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+    
+    <!-- Topbar -->
+    <header class="h-16 bg-white border-b border-admin-border px-4 sm:px-8 flex items-center justify-between sticky top-0 z-30">
+      <div class="flex items-center gap-3">
+        <button @click="sidebarOpen = true" class="lg:hidden p-2 text-zinc-600 hover:text-zinc-900">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+        </button>
+        <span class="text-sm font-semibold text-zinc-700">Nisar's Frame Collection Management</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <a href="{% url 'core:home' %}" class="hidden sm:inline-flex items-center gap-1.5 text-zinc-600 hover:text-admin-primary">
+          <span>View Website</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+        </a>
+        <div class="h-4 w-[1px] bg-zinc-200 hidden sm:block"></div>
+        <span class="font-medium text-zinc-800">Staff: {{ request.user.username }}</span>
+      </div>
+    </header>
+
+    <!-- Admin Alert Messages -->
+    {% if messages %}
+    <div class="px-4 sm:px-8 pt-6">
+      {% for message in messages %}
+        <div class="p-4 mb-3 text-xs rounded border {% if message.tags == 'danger' or message.tags == 'error' %}bg-red-50 text-red-800 border-red-200{% elif message.tags == 'warning' %}bg-amber-50 text-amber-800 border-amber-200{% elif message.tags == 'success' %}bg-emerald-50 text-emerald-800 border-emerald-200{% else %}bg-blue-50 text-blue-800 border-blue-200{% endif %}">
+          {{ message }}
+        </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Page Content -->
+    <main class="p-4 sm:p-8 flex-1">
+      {% block admin_content %}{% endblock %}
+    </main>
+
+  </div>
+
+</body>
+</html>

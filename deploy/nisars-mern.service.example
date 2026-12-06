@@ -1,0 +1,23 @@
+[Unit]
+Description=Nisar's Frame Collection MERN storefront and API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=nisars-frame
+Group=nisars-frame
+WorkingDirectory=/srv/nisars-frame/app
+EnvironmentFile=/etc/nisars-frame/mern.env
+ExecStart=/usr/bin/node server/src/index.js
+Restart=on-failure
+RestartSec=5
+UMask=0027
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/srv/nisars-frame/media
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,67 @@
+{% extends 'store_admin/base_admin.html' %}
+{% load store_tags %}
+
+{% block title %}Customers Directory — Nisar's Frame Collection Control Panel{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  
+  <div>
+    <h1 class="text-2xl font-bold text-zinc-900">Customers Directory</h1>
+    <p class="text-xs text-zinc-500">Registered store patrons, shipping addresses, and lifetime spend</p>
+  </div>
+
+  <!-- Search -->
+  <div class="bg-white border border-admin-border rounded-lg p-4 shadow-sm flex items-center justify-between">
+    <form method="GET" action="" class="flex gap-2 w-full max-w-md">
+      <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Search customer by name, email, phone..." class="w-full p-2 text-xs border border-zinc-300 rounded focus:border-admin-primary outline-none">
+      <button type="submit" class="px-4 py-2 bg-zinc-800 hover:bg-zinc-700 text-white font-semibold rounded text-xs">Search</button>
+    </form>
+    <span class="text-xs text-zinc-400 hidden sm:inline">{{ customers.paginator.count }} Customer{{ customers.paginator.count|pluralize }}</span>
+  </div>
+
+  <!-- Customers Table -->
+  <div class="bg-white border border-admin-border rounded-lg shadow-sm overflow-hidden">
+    <table class="w-full text-xs text-left">
+      <thead class="bg-zinc-50 text-zinc-500 uppercase text-[10px] border-b border-admin-border">
+        <tr>
+          <th class="py-3 px-4">Customer</th>
+          <th class="py-3 px-4">Email</th>
+          <th class="py-3 px-4">Phone / City</th>
+          <th class="py-3 px-4">Joined Date</th>
+          <th class="py-3 px-4">Total Orders</th>
+          <th class="py-3 px-4 text-right">Lifetime Spend</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-admin-border">
+        {% for cust in customers %}
+          <tr class="hover:bg-zinc-50 transition">
+            <td class="py-3 px-4 font-bold text-zinc-900">
+              {{ cust.get_full_name|default:cust.username }}
+            </td>
+            <td class="py-3 px-4 text-zinc-600">{{ cust.email }}</td>
+            <td class="py-3 px-4">
+              <span class="text-zinc-800 font-semibold block">{{ cust.profile.phone_number|default:"-" }}</span>
+              <span class="text-[10px] text-zinc-400">{{ cust.profile.city|default:"-" }}</span>
+            </td>
+            <td class="py-3 px-4 text-zinc-500">{{ cust.date_joined|date:"M d, Y" }}</td>
+            <td class="py-3 px-4 font-semibold text-zinc-800">
+              <a href="{% url 'store_admin:order_list' %}?q={{ cust.email }}" class="text-admin-primary hover:underline">
+                {{ cust.order_count }} order{{ cust.order_count|pluralize }}
+              </a>
+            </td>
+            <td class="py-3 px-4 text-right font-bold text-zinc-900">
+              {{ cust.total_spend|default:0|pkr }}
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="6" class="py-8 text-center text-zinc-400">No registered customers found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}

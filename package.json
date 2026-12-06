@@ -1,0 +1,59 @@
+{
+  "name": "nisars-frame-collection-mern",
+  "private": true,
+  "version": "2.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0 <25"
+  },
+  "scripts": {
+    "start": "node server/src/index.js",
+    "dev": "concurrently -k -n api,web \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "nodemon --watch server/src --ext js,mjs,json server/src/index.js",
+    "dev:web": "vite --host 127.0.0.1",
+    "start:api": "node server/src/index.js",
+    "build:web": "vite build",
+    "build": "npm run build:web",
+    "migrate:postgres": "node server/scripts/migrate-postgres.js",
+    "create-admin": "node server/scripts/create-admin.js",
+    "verify:database": "node server/scripts/verify-database.js",
+    "diagnose:catalog": "node server/scripts/diagnose-product-catalog.js",
+    "test:workflows": "node server/scripts/smoke-workflows.js",
+    "test:api:product-upload": "node --test server/scripts/product-upload.integration.test.js",
+    "test:e2e:catalog": "node --test server/scripts/catalog-browser.e2e.test.js",
+    "test:seo": "node --test server/scripts/seo.test.js",
+    "test:seo:http": "node --test server/scripts/seo-http.test.js",
+    "build:css": "tailwindcss --config tailwind.config.js --input static/css/tailwind.source.css --output static/css/tailwind.min.css --minify",
+    "build:vendor": "node scripts/build_frontend.mjs",
+    "build:legacy-assets": "npm run build:css && npm run build:vendor"
+  },
+  "dependencies": {
+    "alpinejs": "3.14.9",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "file-type": "^22.3.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.1",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.1",
+    "pg": "^8.23.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-router-dom": "^7.18.7",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.0",
+    "concurrently": "^10.0.7",
+    "mongodb-memory-server": "^11.4.0",
+    "nodemon": "^3.1.14",
+    "playwright": "^1.65.2",
+    "tailwindcss": "3.4.17",
+    "vite": "^8.4.0"
+  }
+}

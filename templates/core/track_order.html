@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+{% load store_tags %}
+
+{% block title %}Track Your Order — Nisar's Frame Collection{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-brand-border py-8">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-2xl mx-auto">
+    <span class="text-xs uppercase tracking-widest text-brand-gold font-semibold">Real-Time Dispatch Status</span>
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-brand-black mt-1">Track Your Order</h1>
+    <p class="text-xs sm:text-sm text-brand-muted mt-2">
+      Enter your Order Number along with your registered Phone Number or Email Address to check live dispatch and delivery updates.
+    </p>
+  </div>
+</div>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  
+  <!-- TRACKING SEARCH FORM -->
+  <div class="bg-white border border-brand-border rounded-lg p-6 sm:p-8 shadow-sm mb-10">
+    <form method="GET" action="{% url 'core:track_order' %}" class="space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+            Order Reference Number <span class="text-red-500">*</span>
+          </label>
+          <input type="text" name="order_number" value="{{ request.GET.order_number|default:'' }}" required placeholder="e.g. TF-20261004-1234" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none uppercase font-mono">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold uppercase tracking-wider text-brand-charcoal mb-1">
+            Phone or Email Address <span class="text-red-500">*</span>
+          </label>
+          <input type="text" name="contact" value="{{ request.GET.contact|default:'' }}" required placeholder="e.g. 03012581283 or email" class="w-full p-3 text-xs border border-brand-border rounded focus:border-brand-gold outline-none">
+        </div>
+      </div>
+      <button type="submit" class="w-full py-3.5 bg-brand-gold hover:bg-brand-goldHover text-white text-xs font-semibold tracking-widest uppercase rounded transition shadow">
+        Track Order Status
+      </button>
+    </form>
+  </div>
+
+  <!-- ERROR NOTIFICATION -->
+  {% if error_message %}
+    <div class="p-4 bg-red-50 border border-red-200 text-red-800 rounded text-xs flex items-center gap-2 mb-8">
+      <svg class="w-5 h-5 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"></path></svg>
+      <span>{{ error_message }}</span>
+    </div>
+  {% endif %}
+
+  <!-- ORDER RESULTS DISPLAY -->
+  {% if order %}
+    <div class="bg-white border border-brand-border rounded-lg p-6 sm:p-8 shadow-sm space-y-8">
+      
+      <!-- Header -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-6 border-b border-brand-border gap-4">
+        <div>
+          <span class="text-xs uppercase tracking-wider text-brand-muted">Order Details</span>
+          <h2 class="font-mono text-xl sm:text-2xl font-bold text-brand-black">#{{ order.order_number }}</h2>
+          <p class="text-xs text-brand-muted mt-0.5">Placed on {{ order.created_at|date:"F d, Y at h:i A" }}</p>
+        </div>
+        <div>
+          <span class="inline-block px-3 py-1.5 rounded text-xs font-bold uppercase tracking-wider {% if order.status == 'DELIVERED' %}bg-emerald-100 text-emerald-800 border border-emerald-300{% elif order.status == 'CANCELLED' %}bg-red-100 text-red-800 border border-red-300{% else %}bg-brand-cream text-brand-gold border border-brand-gold/40{% endif %}">
+            {{ order.get_status_display }}
+          </span>
+        </div>
+      </div>
+
+      <!-- VISUAL PROGRESS TIMELINE -->
+      {% if order.status != 'CANCELLED' %}
+      <div>
+        <h3 class="text-xs uppercase tracking-widest text-brand-black font-semibold mb-6">Delivery Progress</h3>
+        
+        <!-- Timeline Steps -->
+        <div class="relative">
+          <div class="grid grid-cols-6 gap-2 text-center">
+            
+            <!-- Step 1: Placed -->
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if order.status_step_index >= 1 %}bg-brand-gold text-white shadow{% else %}bg-brand-sand text-brand-muted{% endif %}">
+                1
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium mt-2 {% if order.status_step_index >= 1 %}text-brand-black font-bold{% else %}text-brand-muted{% endif %}">Placed</span>
+            </div>
+
+            <!-- Step 2: Confirmed -->
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if order.status_step_index >= 2 %}bg-brand-gold text-white shadow{% else %}bg-brand-sand text-brand-muted{% endif %}">
+                2
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium mt-2 {% if order.status_step_index >= 2 %}text-brand-black font-bold{% else %}text-brand-muted{% endif %}">Confirmed</span>
+            </div>
+
+            <!-- Step 3: Processing -->
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if order.status_step_index >= 3 %}bg-brand-gold text-white shadow{% else %}bg-brand-sand text-brand-muted{% endif %}">
+                3
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium mt-2 {% if order.status_step_index >= 3 %}text-brand-black font-bold{% else %}text-brand-muted{% endif %}">Processing</span>
+            </div>
+
+            <!-- Step 4: Packed -->
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if order.status_step_index >= 4 %}bg-brand-gold text-white shadow{% else %}bg-brand-sand text-brand-muted{% endif %}">
+                4
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium mt-2 {% if order.status_step_index >= 4 %}text-brand-black font-bold{% else %}text-brand-muted{% endif %}">Packed</span>
+            </div>
+
+            <!-- Step 5: Shipped -->
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if order.status_step_index >= 5 %}bg-brand-gold text-white shadow{% else %}bg-brand-sand text-brand-muted{% endif %}">
+                5
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium mt-2 {% if order.status_step_index >= 5 %}text-brand-black font-bold{% else %}text-brand-muted{% endif %}">Dispatched</span>
+            </div>
+
+            <!-- Step 6: Delivered -->
+            <div class="flex flex-col items-center">
+              <div class="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold {% if order.status_step_index >= 6 %}bg-emerald-600 text-white shadow{% else %}bg-brand-sand text-brand-muted{% endif %}">
+                ✓
+              </div>
+              <span class="text-[10px] sm:text-xs font-medium mt-2 {% if order.status_step_index >= 6 %}text-emerald-700 font-bold{% else %}text-brand-muted{% endif %}">Delivered</span>
+            </div>
+
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Status History Activity Log -->
+      {% if order.status_history.exists %}
+      <div class="pt-6 border-t border-brand-border">
+        <h3 class="text-xs uppercase tracking-widest text-brand-black font-semibold mb-4">Tracking History Updates</h3>
+        <div class="space-y-4">
+          {% for log in order.status_history.all %}
+            <div class="flex items-start gap-3 text-xs">
+              <div class="w-2 h-2 rounded-full bg-brand-gold mt-1.5 flex-shrink-0"></div>
+              <div>
+                <p class="font-semibold text-brand-black">{{ log.get_status_display }}</p>
+                <p class="text-[11px] text-brand-muted">{{ log.created_at|date:"M d, Y, h:i A" }}</p>
+                {% if log.comment %}
+                  <p class="text-brand-charcoal mt-0.5">{{ log.comment }}</p>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Items Snapshot -->
+      <div class="pt-6 border-t border-brand-border">
+        <h3 class="text-xs uppercase tracking-widest text-brand-black font-semibold mb-4">Items in Shipment</h3>
+        <div class="divide-y divide-brand-border text-xs">
+          {% for item in order.items.all %}
+            <div class="py-3 flex items-center justify-between">
+              <div>
+                <span class="font-bold text-brand-black">{{ item.quantity }}x {{ item.product_name_snapshot }}</span>
+                <span class="text-brand-muted ml-2">(SKU: {{ item.sku_snapshot }})</span>
+              </div>
+              <span class="font-semibold text-brand-black">{{ item.line_total|pkr }}</span>
+            </div>
+          {% endfor %}
+        </div>
+        <div class="pt-4 border-t border-brand-border flex justify-between text-xs font-bold text-brand-black">
+          <span>Amount Payable (COD):</span>
+          <span class="text-sm font-serif">{{ order.grand_total|pkr }}</span>
+        </div>
+      </div>
+
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

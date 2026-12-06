@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Returns & Replacement Policy — Nisar's Frame Collection{% endblock %}
+
+{% block content %}
+<div class="bg-white border-b border-brand-border py-12">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="font-serif text-3xl sm:text-4xl font-bold text-brand-black">Returns & Replacement Policy</h1>
+    <p class="text-xs sm:text-sm text-brand-muted mt-2">Transparent peace-of-mind guarantees for all glass and mirror decor</p>
+  </div>
+</div>
+
+<div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-14 prose text-xs sm:text-sm text-brand-charcoal/90 leading-relaxed space-y-6">
+  <h2 class="font-serif text-xl font-bold text-brand-black">1. Transit Damage Guarantee</h2>
+  <p>In the rare event that a courier mishandles a shipment resulting in cracked glass, mirror blemishes, or structural wood damage, Nisar's Frame Collection will issue a <strong>100% free immediate replacement</strong>. Please notify us on WhatsApp with parcel photos within 48 hours of delivery.</p>
+
+  <h2 class="font-serif text-xl font-bold text-brand-black">2. 7-Day Inspection Window</h2>
+  <p>If you receive a frame or mirror that does not match the specifications or finish ordered, you may request an exchange within 7 calendar days of receipt.</p>
+
+  <h2 class="font-serif text-xl font-bold text-brand-black">3. How to Request an Exchange</h2>
+  <p>Contact our customer care team on WhatsApp ({{ store_settings.whatsapp }}) with your Order Number (#TF-XXXXXXXX) and short video clip of the item.</p>
+</div>
+{% endblock %}

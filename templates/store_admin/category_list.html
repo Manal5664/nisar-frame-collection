@@ -1,0 +1,62 @@
+{% extends 'store_admin/base_admin.html' %}
+
+{% block title %}Manage Categories — Nisar's Frame Collection Control Panel{% endblock %}
+
+{% block admin_content %}
+<div class="space-y-6">
+  
+  <div class="flex items-center justify-between">
+    <div>
+      <h1 class="text-2xl font-bold text-zinc-900">Categories Management</h1>
+      <p class="text-xs text-zinc-500">Database-driven product collections for storefront navigation</p>
+    </div>
+    <a href="{% url 'store_admin:category_create' %}" class="px-4 py-2.5 bg-admin-primary hover:bg-admin-primaryHover text-white text-xs font-semibold rounded uppercase tracking-wider transition shadow">
+      + Add Category
+    </a>
+  </div>
+
+  <div class="bg-white border border-admin-border rounded-lg shadow-sm overflow-hidden">
+    <table class="w-full text-xs text-left">
+      <thead class="bg-zinc-50 text-zinc-500 uppercase text-[10px] border-b border-admin-border">
+        <tr>
+          <th class="py-3 px-4">Ordering</th>
+          <th class="py-3 px-4">Category Name</th>
+          <th class="py-3 px-4">Slug</th>
+          <th class="py-3 px-4">Products</th>
+          <th class="py-3 px-4">Featured</th>
+          <th class="py-3 px-4">Status</th>
+          <th class="py-3 px-4 text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-admin-border">
+        {% for cat in categories %}
+          <tr class="hover:bg-zinc-50 transition">
+            <td class="py-3 px-4 font-mono">{{ cat.ordering }}</td>
+            <td class="py-3 px-4 font-bold text-zinc-900">{{ cat.name }}</td>
+            <td class="py-3 px-4 font-mono text-zinc-500">{{ cat.slug }}</td>
+            <td class="py-3 px-4 font-semibold">{{ cat.prod_count }} products</td>
+            <td class="py-3 px-4">
+              {% if cat.is_featured %}<span class="text-emerald-700 font-semibold">Yes</span>{% else %}<span class="text-zinc-400">No</span>{% endif %}
+            </td>
+            <td class="py-3 px-4">
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold {% if cat.is_active %}bg-emerald-100 text-emerald-800{% else %}bg-zinc-200 text-zinc-600{% endif %}">
+                {% if cat.is_active %}Active{% else %}Inactive{% endif %}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-right space-x-2">
+              <a href="{{ cat.get_absolute_url }}" target="_blank" class="text-zinc-400 hover:text-zinc-600">View &nearr;</a>
+              <a href="{% url 'store_admin:category_edit' cat.id %}" class="text-admin-primary hover:underline font-semibold">Edit</a>
+              <a href="{% url 'store_admin:category_delete' cat.id %}" class="text-red-600 hover:underline">Delete</a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" class="py-8 text-center text-zinc-400">No categories found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+{% endblock %}
