@@ -4,6 +4,24 @@
 
 Existing Django e-commerce platform for **Nisar's Frame Collection**, with a Windows development workflow and production deployment templates. Public launch requires the owner to configure a custom domain, HTTPS, SMTP and production PostgreSQL.
 
+## Featured Projects
+
+</div>
+
+### EarthScape Climate Intelligence Platform
+
+Full-stack climate intelligence and Big Data analytics platform for climate data processing, visualization, anomaly monitoring, and machine learning-based weather forecasting.
+
+**Tech:** Python, FastAPI, React, MongoDB, Redis, Celery, Docker, Scikit-learn, Pandas, NumPy
+
+The project demonstrates Hadoop/HDFS concepts through a simulated HDFS implementation.
+
+<a href="https://github.com/Manal5664/Earthscape-climate-intelligence">
+  <img src="https://img.shields.io/badge/View%20Repository-181717?style=for-the-badge&logo=github&logoColor=white"/>
+</a>
+
+<br/><br/>
+
 > **Important Business Clarification:**  
 > Tahir's Frame is strictly a **home-decor framing and architectural mirror business**. It is **not** an optical/eyewear or spectacles shop.
 
